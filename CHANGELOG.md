@@ -2,7 +2,7 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [2.2.1] - 2026-11-29
 
 ### Upgrade
 - Scene buttons of "Video Chapters" no longer carry an `aria-label` (the visible text is the name); custom chapters templates that print `{scene.aria}` must drop it, the `aria` key is gone from `Scenes::build()` ([#26](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/26)).
@@ -14,6 +14,9 @@ All notable changes to this package. Format: [Keep a Changelog](https://keepacha
 - Hosted mini player: tabbing onto the iframe (a blur right after a key press) no longer counts as started playback; clicks and touch taps still do ([#25](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/25)).
 - The `<video>` built by the facade/lightbox click has an accessible name (`aria-label`, the video title), like the directly rendered one; the "cannot be played" notice is text in a `role="status"` element and announced ([#24](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/24)).
 - Backend upload: a part PUT that the storage answers with a 4xx other than 408/429 (e.g. an expired presigned URL) is no longer retried; the error shows the HTTP status ([#27](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/27)).
+
+### Changed
+- CI runs the GitHub actions and the JavaScript toolchain on Node.js 24 ([#23](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/23)).
 
 ## [2.2.0] - 2026-11-28
 
