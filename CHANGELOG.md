@@ -2,6 +2,14 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Upgrade
+- Build pagination links of the video list with `f:link.action` (cHash); a cursor without a valid cHash now shows page 1.
+
+### Security
+- Video list: a cursor without a valid cHash shows page 1 instead of calling the API and poisoning the page cache ([#29](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/29)).
+
 ## [2.2.1] - 2026-11-29
 
 ### Upgrade
