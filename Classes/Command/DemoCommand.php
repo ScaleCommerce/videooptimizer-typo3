@@ -7,6 +7,7 @@ namespace ScaleCommerce\VideoOptimizer\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -18,6 +19,13 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 )]
 class DemoCommand extends Command
 {
+    protected function configure(): void
+    {
+        $this
+            ->addOption('update-video', null, InputOption::VALUE_NONE, 'Also point the existing samples at the current demo video (VO_DEMO_VIDEO_UUID).')
+            ->addOption('purge-e2e', null, InputOption::VALUE_NONE, 'Delete the content elements the end-to-end tests created (header starts with "E2E ").');
+    }
+
     /**
      * The sample content elements, in display order. A sample is identified by CType and header, so one
      * element type can appear several times with different options.
@@ -105,6 +113,13 @@ class DemoCommand extends Command
         $now = time();
         $created = 0;
 
+        if ($input->getOption('purge-e2e')) {
+            $purged = $ttContent->executeStatement("DELETE FROM tt_content WHERE pid = 1 AND header LIKE 'E2E %'");
+            $output->writeln(sprintf('Deleted %d end-to-end content element(s).', $purged));
+        }
+        $demoVideo = getenv('VO_DEMO_VIDEO_UUID');
+        $demoVideo = is_string($demoVideo) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', trim($demoVideo)) === 1 ? trim($demoVideo) : '';
+
         foreach (self::SAMPLES as $sample) {
             $exists = (int)$ttContent->count(
                 'uid',
@@ -113,7 +128,12 @@ class DemoCommand extends Command
             ) > 0;
 
             if ($exists) {
-                $output->writeln(sprintf('Already present: %s', $sample['header']));
+                if ($input->getOption('update-video') && !empty($sample['videoUuid']) && $demoVideo !== '') {
+                    $ttContent->update('tt_content', ['vo_video_uuid' => $demoVideo, 'vo_library_id' => '', 'tstamp' => $now], ['pid' => 1, 'CType' => $sample['ctype'], 'header' => $sample['header']]);
+                    $output->writeln(sprintf('Updated the video of: %s', $sample['header']));
+                } else {
+                    $output->writeln(sprintf('Already present: %s', $sample['header']));
+                }
                 continue;
             }
 

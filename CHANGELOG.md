@@ -14,6 +14,9 @@ All notable changes to this package. Format: [Keep a Changelog](https://keepacha
 - Module: DocHeader buttons for *Create a new library*, *Upload* and *Import from URL*; library and video row actions in a dropdown; edit library and video details on their own page with Save in the DocHeader ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
 - Module: one banner with a link to the extension configuration when the token is missing or rejected, on every page; create, edit, upload and delete forms are not shown without the matching permission ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
 - Video Grid / List: *Number of videos* (1-48) and *Only videos with these tags* ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- Playwright end-to-end tests with a fake API (module in en/de, flows, upload, rejected token, editor, frontend players, axe-core, dark mode), `just e2e` in the dev environment, GitHub Actions job and an optional nightly live smoke (secret `VO_E2E_TOKEN`) ([#36](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/36)).
+- Test mode of the API client: `VO_E2E_API_BASE` is honoured only in the application context `Testing` or `Development/E2E`, only for loopback hosts and `host.docker.internal`; production behaviour is unchanged ([#36](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/36)).
+- `videooptimizer:demo --update-video` points the existing samples at the current demo video, `--purge-e2e` removes test elements (Development context only) ([#36](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/36)).
 
 ### Changed
 - Module: resolutions are chosen with checkboxes, the upload shows a Bootstrap progress bar, no gap above the page title ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
@@ -21,6 +24,9 @@ All notable changes to this package. Format: [Keep a Changelog](https://keepacha
 - German and English texts: no "(s)" plurals in the module ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
 
 ### Fixed
+- Module: a video without a title can still get tags and metadata saved ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- Module: the video details page offers the thumbnail link only for media-managed libraries ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- Module: green status badges meet the WCAG AA contrast ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
 - Module: what you typed into a form (library, upload, URL import, metadata, subtitles) is still there after a validation or API error, kept in the backend session for one redirect ([#34](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/34)).
 
 ## [2.3.1] - 2026-11-29

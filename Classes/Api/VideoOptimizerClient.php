@@ -13,6 +13,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use ScaleCommerce\VideoOptimizer\Security\PublicHttpsUrl;
 use ScaleCommerce\VideoOptimizer\Security\StorageOrigin;
+use ScaleCommerce\VideoOptimizer\Support\E2eMode;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
 use TYPO3\CMS\Core\Cache\CacheManager;
@@ -26,6 +27,12 @@ final class VideoOptimizerClient implements LoggerAwareInterface
     use LoggerAwareTrait;
 
     public const BASE_URL = 'https://api.videooptimizer.eu/api/v1';
+
+    /** The API base URL: the production API, or the fake API in the E2E test mode (see E2eMode). */
+    public static function baseUrl(): string
+    {
+        return E2eMode::apiBase() ?? self::BASE_URL;
+    }
     private const PAGE_LIMIT = 100;
     private const MAX_PAGES = 20;
     private const RETRY_ATTEMPTS = 3;
@@ -370,7 +377,7 @@ final class VideoOptimizerClient implements LoggerAwareInterface
         foreach (array_chunk($pending, self::EMBED_PARALLEL) as $chunk) {
             $promises = [];
             foreach ($chunk as $uuid) {
-                $promises[$uuid] = $this->client()->requestAsync('GET', self::BASE_URL . '/embed/' . rawurlencode($uuid), $options);
+                $promises[$uuid] = $this->client()->requestAsync('GET', self::baseUrl() . '/embed/' . rawurlencode($uuid), $options);
             }
             $failed = '';
             foreach (\GuzzleHttp\Promise\Utils::settle($promises)->wait() as $uuid => $result) {
@@ -1762,7 +1769,7 @@ final class VideoOptimizerClient implements LoggerAwareInterface
         $lastException = null;
         for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             try {
-                $response = $this->client()->request($method, self::BASE_URL . $path, $options);
+                $response = $this->client()->request($method, self::baseUrl() . $path, $options);
             } catch (GuzzleException $exception) {
                 $lastException = $exception;
                 if ($retry && $attempt < $maxAttempts && $this->sleepBeforeRetry($attempt, '', $frontend, $slept)) {
