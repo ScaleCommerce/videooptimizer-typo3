@@ -2,7 +2,7 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [2.4.0] - 2026-11-29
 
 ### Upgrade
 - Content element forms: the fields of the *Player options* tab are grouped in palettes (`voMode`, `voPlayback`, `voScroll`, `voStart`, `voFormat`, hero `voHeroText|voHeroCta|voHeroLook`, `voCta`, `voSelection`); site packages that position own fields with `after:vo_subtitle_lang`, `after:vo_autoplay` or similar must use the palette name or the new order. The five hero/split/single fields were moved from `addToAllTCAtypes()` into the record type definitions ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
