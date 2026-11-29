@@ -14,6 +14,7 @@
 import Modal from '@typo3/backend/modal.js';
 import { SeverityEnum } from '@typo3/backend/enum/severity.js';
 import {
+  backendCancelLabel, confirmButtons,
   UploadAbort, createPosterWatcher, format, formatBytes, pollVideo, putBlob, refreshList, requestJson, uploadParts, withParams,
 } from '@scalecommerce/videooptimizer/upload-core.js';
 
@@ -289,20 +290,30 @@ class PosterEditor {
     if (this.busy) {
       return;
     }
-    const modal = Modal.confirm('', this.labels.removeConfirm, SeverityEnum.warning);
-    modal.addEventListener('confirm.button.cancel', () => modal.hideModal());
-    modal.addEventListener('confirm.button.ok', async () => {
-      modal.hideModal();
-      this.setBusy(true);
-      try {
-        await requestJson('POST', this.config.urls.remove, { uuid: this.config.videoUuid });
-        this.setMessage(this.labels.removed, 'success');
-        window.setTimeout(() => window.location.reload(), 800);
-      } catch (error) {
-        this.setMessage(format(this.labels.error, error.message), 'danger');
-        this.setBusy(false);
-      }
-    });
+    const label = (this.root.querySelector('[data-vo-poster-remove]')?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const dialog = {
+      title: label,
+      content: this.labels.removeConfirm,
+      confirmLabel: label || 'OK',
+      cancelLabel: backendCancelLabel(),
+      danger: true,
+    };
+    const modal = Modal.confirm(
+      dialog.title,
+      dialog.content,
+      SeverityEnum.error,
+      confirmButtons(dialog, () => modal, async () => {
+        this.setBusy(true);
+        try {
+          await requestJson('POST', this.config.urls.remove, { uuid: this.config.videoUuid });
+          this.setMessage(this.labels.removed, 'success');
+          window.setTimeout(() => window.location.reload(), 800);
+        } catch (error) {
+          this.setMessage(format(this.labels.error, error.message), 'danger');
+          this.setBusy(false);
+        }
+      })
+    );
   }
 
   openFileBrowser() {
