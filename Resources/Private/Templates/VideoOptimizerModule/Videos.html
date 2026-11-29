@@ -15,7 +15,7 @@
             </f:if>
         </h1>
         <p class="text-body-secondary">
-            <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.summary" arguments="{0: count, 1: library.codec, 2: library.resolutions}" />
+            {summary}
             <f:if condition="{library.media_managed}">
                 <f:then>&middot; <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.summary.managed" /></f:then>
                 <f:else>&middot; <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.summary.deliveryOnly" /></f:else>

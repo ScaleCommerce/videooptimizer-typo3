@@ -360,6 +360,16 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('library', $library);
         $view->assign('libraryId', $libraryId);
         $view->assign('videoRows', $this->formatVideoRows($videos, $libraryId));
+        $codec = trim((string)($library['codec'] ?? ''));
+        $resolutions = trim(implode(', ', array_filter(array_map('trim', explode(',', (string)($library['resolutions'] ?? ''))))));
+        $summary = [$this->label('videos.summary.count', [$tagFilter === '' && isset($library['video_count']) ? (int)$library['video_count'] : count($videos)])];
+        if ($codec !== '') {
+            $summary[] = $this->label('videos.summary.codec', [$codec]);
+        }
+        if ($resolutions !== '') {
+            $summary[] = $this->label('videos.summary.resolutions', [$resolutions]);
+        }
+        $view->assign('summary', implode(' · ', $summary));
         $view->assign('count', $tagFilter === '' && isset($library['video_count']) ? (int)$library['video_count'] : count($videos));
         $view->assign('loaded', count($videos));
         $view->assign('pages', $loadedPages);
@@ -1015,9 +1025,6 @@ final class VideoOptimizerModuleController extends ActionController implements L
     // ------------------------------------------------------------------
 
     /**
-     * Append a time-based query parameter so the browser re-fetches an image the CDN serves with max-age.
-     */
-    /**
      * The API refused the token (401; a 403 can also be a plan limit and keeps the API message): the generic English API message does not tell the editor what to do.
      */
     public static function isTokenRejection(\Throwable $exception): bool
@@ -1025,6 +1032,9 @@ final class VideoOptimizerModuleController extends ActionController implements L
         return $exception instanceof ApiErrorException && $exception->getHttpStatus() === 401;
     }
 
+    /**
+     * Append a time-based query parameter so the browser re-fetches an image the CDN serves with max-age.
+     */
     public static function cacheBusted(string $url, ?int $time = null): string
     {
         if ($url === '') {

@@ -154,8 +154,14 @@
             <trans-unit id="videos.processingNote">
                 <source>(encoding in progress – page refreshes every 10 s while idle)</source>
             </trans-unit>
-            <trans-unit id="videos.summary">
-                <source>%1$d video(s) · codec %2$s · resolutions %3$s</source>
+            <trans-unit id="videos.summary.count">
+                <source>%d video(s)</source>
+            </trans-unit>
+            <trans-unit id="videos.summary.codec">
+                <source>codec %s</source>
+            </trans-unit>
+            <trans-unit id="videos.summary.resolutions">
+                <source>resolutions %s</source>
             </trans-unit>
             <trans-unit id="videos.summary.managed">
                 <source>media managed (uploads + remote ingest available)</source>
