@@ -37,8 +37,8 @@
                         data-vo-label-pause="{f:translate(key: 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang_frontend.xlf:hero.pause')}"><span class="vo-toggle__icon" aria-hidden="true"></span></button>
             </f:if>
             <div class="vo-hero__content">
-                <p class="vo-hero__eyebrow">{hero.eyebrow}</p>
-                <h2 class="vo-hero__title" id="vo-hero-title-{elementUid}">{video.title_label}</h2>
+                <f:if condition="{hero.eyebrow}"><p class="vo-hero__eyebrow">{hero.eyebrow}</p></f:if>
+                <h2 class="vo-hero__title" id="vo-hero-title-{elementUid}"><f:if condition="{hero.title}"><f:then>{hero.title}</f:then><f:else>{video.title_label}</f:else></f:if></h2>
                 <p class="vo-hero__sub<f:if condition="{hero.subtitle}"> vo-hero__sub--custom</f:if>">
                     <f:if condition="{hero.subtitle}">
                         <f:then>{hero.subtitle}</f:then>

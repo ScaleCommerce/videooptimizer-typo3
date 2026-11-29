@@ -4,9 +4,7 @@
     <f:then>
         <span class="vo-card vo-card--processing">
             <span class="vo-card__media">
-                <f:if condition="{video.poster_src}">
-                    <img src="{video.poster_src}" alt="" width="640" height="360" loading="lazy" decoding="async" />
-                </f:if>
+                <f:comment>No poster: the thumbnail of a video that is still encoding is not served yet (broken image).</f:comment>
                 <span class="vo-card__processing"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_frontend.xlf:video.processing" /></span>
             </span>
             <span class="vo-card__body"><span class="vo-card__title">{video.title_label}</span></span>

@@ -669,7 +669,9 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('libraryId', $libraryId);
         $view->assign('videoUuid', $videoUuid);
         $view->assign('videoTitle', $videoTitle);
-        $view->assign('currentThumbnail', MediaUrl::safe($video['poster_url'] ?? '') ?: MediaUrl::safe($video['thumbnail_url'] ?? ''));
+        // Cache buster: the CDN serves the poster with max-age, so after "set as thumbnail" the browser would show the old frame.
+        $current = MediaUrl::safe($video['poster_url'] ?? '') ?: MediaUrl::safe($video['thumbnail_url'] ?? '');
+        $view->assign('currentThumbnail', self::cacheBusted($current));
         $view->assign('thumbnails', array_map(
             static fn(array $t): array => ['index' => (int)($t['index'] ?? 0), 'url' => MediaUrl::safe($t['url'] ?? '')],
             array_filter($thumbnails, 'is_array'),
@@ -1001,6 +1003,18 @@ final class VideoOptimizerModuleController extends ActionController implements L
     // ------------------------------------------------------------------
     // Module frame + translation helpers
     // ------------------------------------------------------------------
+
+    /**
+     * Append a time-based query parameter so the browser re-fetches an image the CDN serves with max-age.
+     */
+    public static function cacheBusted(string $url, ?int $time = null): string
+    {
+        if ($url === '') {
+            return '';
+        }
+
+        return $url . (str_contains($url, '?') ? '&' : '?') . 'vo=' . ($time ?? time());
+    }
 
     private function createView(): ModuleTemplate
     {
