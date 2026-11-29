@@ -32,6 +32,8 @@ export function keepsPlayingWhenHidden(media, win = window) {
 
 /** How long after a press in the player (or on a scene button) a play/unmute/seek counts as the visitor's. */
 export const GESTURE_MS = 8000;
+// A window blur this soon after a key press is keyboard focus moving onto the hosted iframe.
+const KEYBOARD_MS = 1000;
 /** How long a change the plugin made itself (play(), muted, currentTime) is expected to echo as an event. */
 export const EXPECT_MS = 1500;
 
@@ -82,7 +84,7 @@ function watchProgrammatic(video, expect) {
 /**
  * Wires one mini player wrapper (`.vo-media[data-vo-mini]` with `[data-vo-box]` around the player and a
  * `[data-vo-mini-close]` button). Native: `video`; hosted: `frame` plus its source `hostedSrc` (the
- * visitor's start is detected through the focus the iframe takes, or a scene click that dispatches
+ * visitor's start is detected through the focus the iframe takes unless a key press just before moved it there, or a scene click that dispatches
  * `vo-start` on the wrapper). A lightbox opening (`vo:lightbox-open` on the document) unpins and stops it.
  */
 export function bindMiniPlayer(media, { video = null, frame = null, hostedSrc = '' }, win = window, doc = document) {
@@ -191,10 +193,24 @@ export function bindMiniPlayer(media, { video = null, frame = null, hostedSrc = 
         setStarted(false);
         evaluate();
     };
+    // Clicking or tapping into a cross-origin iframe blurs the window: the visitor started it. Tabbing onto
+    // the iframe blurs it as well, which must not count: a blur right after a key press is keyboard focus.
+    // Browsers do not reliably deliver pointer events of a cross-site iframe (none for a touch tap), so a
+    // blur counts when the pointer is over the iframe or when no key was pressed just before.
+    let pointerOverFrame = false;
+    let lastKeydown = -Infinity;
+    const onPointerEnter = () => {
+        pointerOverFrame = true;
+    };
+    const onPointerLeave = () => {
+        pointerOverFrame = false;
+    };
+    const onDocKeydown = () => {
+        lastKeydown = now();
+    };
     const onBlur = () => {
-        // Clicking into a cross-origin iframe blurs the window: the visitor started it.
         win.setTimeout(() => {
-            if (frame && doc.activeElement === frame) {
+            if (frame && doc.activeElement === frame && (pointerOverFrame || now() - lastKeydown > KEYBOARD_MS)) {
                 setStarted(true);
                 evaluate();
             }
@@ -240,6 +256,9 @@ export function bindMiniPlayer(media, { video = null, frame = null, hostedSrc = 
         video.addEventListener('ended', onEnded);
     } else {
         win.addEventListener('blur', onBlur);
+        doc.addEventListener?.('keydown', onDocKeydown, true);
+        frame.addEventListener('pointerenter', onPointerEnter);
+        frame.addEventListener('pointerleave', onPointerLeave);
     }
     const observer =
         typeof win.IntersectionObserver === 'function'
@@ -275,6 +294,9 @@ export function bindMiniPlayer(media, { video = null, frame = null, hostedSrc = 
             }
             video?.removeEventListener('ended', onEnded);
             win.removeEventListener?.('blur', onBlur);
+            doc.removeEventListener?.('keydown', onDocKeydown, true);
+            frame?.removeEventListener?.('pointerenter', onPointerEnter);
+            frame?.removeEventListener?.('pointerleave', onPointerLeave);
             setPinned(false);
         },
     };

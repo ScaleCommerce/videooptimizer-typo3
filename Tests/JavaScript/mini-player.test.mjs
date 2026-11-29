@@ -194,11 +194,33 @@ test('a finished video is not pinned', () => {
     assert.equal(media.classList.contains('vo-media--pinned'), false);
 });
 
-test('a hosted player counts as started when the iframe takes the focus; closing removes and later restores the source', () => {
+test('tabbing onto the hosted iframe (key press, then blur) does not arm the mini player', () => {
+    const { media, frame } = setUp({ withVideo: false });
+    doc.dispatchEvent(new Event('keydown'));
+    clock += 50;
+    doc.activeElement = frame;
+    win.dispatchEvent(new Event('blur'));
+    observer.report(0);
+    assert.equal(media.classList.contains('vo-media--pinned'), false);
+});
+
+test('a blur onto the hosted iframe without a recent key press (touch tap, no pointer events) arms it', () => {
+    const { media, frame } = setUp({ withVideo: false });
+    doc.dispatchEvent(new Event('keydown'));
+    clock += 5000;
+    doc.activeElement = frame;
+    win.dispatchEvent(new Event('blur'));
+    observer.report(0);
+    assert.equal(media.classList.contains('vo-media--pinned'), true);
+});
+
+test('a hosted player counts as started when the iframe takes the focus with the pointer over it; closing removes and later restores the source', () => {
     const { media, frame, close } = setUp({ withVideo: false });
     observer.report(0);
     assert.equal(media.classList.contains('vo-media--pinned'), false);
 
+    doc.dispatchEvent(new Event('keydown'));
+    frame.dispatchEvent(new Event('pointerenter'));
     doc.activeElement = frame;
     win.dispatchEvent(new Event('blur'));
     observer.report(0);
