@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/**', 'fix/**']
   pull_request:
 
 permissions:
@@ -10,12 +10,16 @@ permissions:
 
 jobs:
   php:
-    name: PHP ${{ matrix.php }}
+    name: PHP ${{ matrix.php }} (TYPO3 ${{ matrix.typo3 }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4', '8.5']
+        # latest: the current TYPO3 14 release; 14.3.0: the minimum supported version
+        include:
+          - { php: '8.4', typo3: latest }
+          - { php: '8.5', typo3: latest }
+          - { php: '8.4', typo3: '14.3.0' }
     steps:
       - uses: actions/checkout@v7
 
@@ -30,7 +34,16 @@ jobs:
 
       # composer.lock is not committed: resolve against the current TYPO3 14 release.
       - name: Install dependencies
+        if: matrix.typo3 == 'latest'
         run: composer update --no-interaction --no-progress --prefer-dist
+
+      # Composer refuses TYPO3 releases with security advisories (all below the current patch release);
+      # this throw-away checkout only runs the tests against the minimum version.
+      - name: Install the minimum supported TYPO3
+        if: matrix.typo3 != 'latest'
+        run: |
+          composer config policy.advisories.block false
+          composer update --no-interaction --no-progress --prefer-dist --with typo3/cms-core:${{ matrix.typo3 }} -W
 
       - name: PHP syntax
         run: find Classes Configuration Tests ext_*.php -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null

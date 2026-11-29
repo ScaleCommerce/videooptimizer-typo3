@@ -13,9 +13,14 @@ permissions:
 
 jobs:
   e2e:
-    name: Playwright (fake API)
+    name: Playwright (fake API, TYPO3 ${{ matrix.typo3 }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # the current TYPO3 14 release and the minimum supported version
+        typo3: [latest, '14.3.0']
     # Pushes to main/feat/fix branches run it; pull requests only from forks (otherwise the push already ran).
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
     env:
@@ -48,9 +53,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/composer
-          key: e2e-composer-${{ hashFiles('composer.json') }}
+          key: e2e-composer-${{ matrix.typo3 }}-${{ hashFiles('composer.json') }}
 
       - name: TYPO3 instance with the extension
+        env:
+          TYPO3_VERSION: ${{ matrix.typo3 != 'latest' && matrix.typo3 || '' }}
         run: Tests/E2E/ci/setup-instance.sh /home/runner/t3 "$GITHUB_WORKSPACE"
 
       - name: Start the fake API and TYPO3
@@ -75,7 +82,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-report
+          name: e2e-report-${{ matrix.typo3 }}
           path: |
             Tests/E2E/playwright-report
             Tests/E2E/test-results

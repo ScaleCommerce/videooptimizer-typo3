@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds a throw-away TYPO3 14 instance (SQLite) with this extension for the E2E run, e.g. in GitHub Actions.
 #   ci/setup-instance.sh <instance dir> <extension dir>
+# TYPO3_VERSION=14.3.0 pins TYPO3 to that release, e.g. the minimum supported one (default: the current 14.3).
 # Afterwards start it with ci/start-instance.sh. Needs PHP 8.4+, composer.
 set -euo pipefail
 instance="$1"
@@ -12,7 +13,13 @@ cd "$instance"
 composer config repositories.videooptimizer "{\"type\": \"path\", \"url\": \"$extension\", \"options\": {\"symlink\": true}}"
 # The base distribution pins platform.php to its minimum PHP; the extension needs 8.4.
 composer config --unset platform.php
-composer require scalecommerce/videooptimizer-typo3:@dev --no-interaction --no-progress -W
+if [ -n "${TYPO3_VERSION:-}" ]; then
+    # Composer refuses TYPO3 releases with security advisories; allowed for this local throw-away instance only.
+    composer config policy.advisories.block false
+    composer require "typo3/cms-core:$TYPO3_VERSION" scalecommerce/videooptimizer-typo3:@dev --no-interaction --no-progress -W
+else
+    composer require scalecommerce/videooptimizer-typo3:@dev --no-interaction --no-progress -W
+fi
 
 TYPO3_CONTEXT=Development vendor/bin/typo3 setup --no-interaction --force \
     --driver=sqlite --admin-username=admin --admin-user-password="$password" --admin-email=admin@example.com \
