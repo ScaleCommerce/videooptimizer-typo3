@@ -491,6 +491,10 @@
                 <source>Library "%1$s" created (%2$s…).</source>
                 <target>Bibliothek „%1$s“ angelegt (%2$s…).</target>
             </trans-unit>
+            <trans-unit id="flash.library.createUnknown">
+                <source>Creating "%s" did not get an answer in time. The library may still have been created: check the list before trying again.</source>
+                <target>Beim Anlegen von „%s“ kam keine Antwort rechtzeitig an. Die Bibliothek wurde möglicherweise trotzdem angelegt: Bitte prüfen Sie zuerst die Liste, bevor Sie es erneut versuchen.</target>
+            </trans-unit>
             <trans-unit id="flash.library.updated">
                 <source>Library "%s" updated.</source>
                 <target>Bibliothek „%s“ aktualisiert.</target>

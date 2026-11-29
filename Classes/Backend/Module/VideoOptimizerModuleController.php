@@ -18,6 +18,7 @@ use Psr\Http\Message\UploadedFileInterface;
 use ScaleCommerce\VideoOptimizer\Api\ApiErrorException;
 use ScaleCommerce\VideoOptimizer\Api\EncodingOptions;
 use ScaleCommerce\VideoOptimizer\Api\VideoOptimizerClient;
+use ScaleCommerce\VideoOptimizer\Api\OutcomeUnknownException;
 use ScaleCommerce\VideoOptimizer\Api\VideoOptimizerException;
 use TYPO3\CMS\Backend\Routing\UriBuilder as BackendUriBuilder;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
@@ -179,6 +180,8 @@ final class VideoOptimizerModuleController extends ActionController implements L
             $library = $this->client->createLibrary($payload);
             $id = substr((string)($library['id'] ?? ''), 0, 8);
             $this->flash('flash.library.created', ContextualFeedbackSeverity::OK, [$name, $id]);
+        } catch (OutcomeUnknownException) {
+            $this->flash('flash.library.createUnknown', ContextualFeedbackSeverity::WARNING, [$name]);
         } catch (VideoOptimizerException $exception) {
             $this->flashText($exception->getMessage(), ContextualFeedbackSeverity::ERROR);
         }

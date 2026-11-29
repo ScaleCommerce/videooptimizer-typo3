@@ -41,6 +41,8 @@ final class VideoOptimizerClient implements LoggerAwareInterface
     private const BACKEND_MAX_RETRY_AFTER = 30.0;
 
     private const TIMEOUT_JSON = 8;
+    /** Creating a library provisions storage and a CDN host and can take longer than a plain call. */
+    private const TIMEOUT_CREATE = 45;
     private const CONNECT_TIMEOUT_JSON = 2;
     private const TIMEOUT_UPLOAD = 300;
     private const CONNECT_TIMEOUT_UPLOAD = 5;
@@ -620,10 +622,21 @@ final class VideoOptimizerClient implements LoggerAwareInterface
      *
      * @param array{name: string, description?: string, resolutions?: string, codec?: string, encoding_quality?: string} $data
      * @return array<string, mixed> the created library
+     * @throws OutcomeUnknownException when the request timed out, the connection broke or a gateway answered 502/503/504 (the library may exist)
      */
     public function createLibrary(array $data): array
     {
-        $body = $this->request('POST', '/libraries', ['json' => $data], retry: false);
+        try {
+            $body = $this->request('POST', '/libraries', ['json' => $data, 'timeout' => self::TIMEOUT_CREATE], retry: false);
+        } catch (NetworkException | ApiErrorException $exception) {
+            if ($exception instanceof ApiErrorException && !in_array($exception->getHttpStatus(), [502, 503, 504], true)) {
+                throw $exception;
+            }
+            // The platform may have created the library although the answer did not arrive:
+            // never serve the cached list that hides it, and tell the caller the outcome is unknown.
+            $this->flushTags('vo_lists', 'vo_libraries');
+            throw new OutcomeUnknownException($exception->getMessage(), $exception->getCode(), $exception);
+        }
         $library = is_array($body['data'] ?? null) ? $body['data'] : [];
 
         if ($library !== []) {

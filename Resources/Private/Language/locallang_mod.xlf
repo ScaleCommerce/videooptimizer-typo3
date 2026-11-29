@@ -370,6 +370,9 @@
             <trans-unit id="flash.library.created">
                 <source>Library "%1$s" created (%2$s…).</source>
             </trans-unit>
+            <trans-unit id="flash.library.createUnknown">
+                <source>Creating "%s" did not get an answer in time. The library may still have been created: check the list before trying again.</source>
+            </trans-unit>
             <trans-unit id="flash.library.updated">
                 <source>Library "%s" updated.</source>
             </trans-unit>
