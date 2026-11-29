@@ -145,6 +145,8 @@ class VideoUpload {
         tags: this.field('tags'),
         metadata: this.field('metadata'),
       });
+      // The file is on the platform now: clear the form so a second click cannot upload it again.
+      this.form.reset();
       await this.refresh(); // the new video shows up as "processing" right away
       await this.watch(uuid);
     } catch (error) {

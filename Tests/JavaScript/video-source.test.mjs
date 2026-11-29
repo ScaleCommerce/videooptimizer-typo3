@@ -22,6 +22,15 @@ class FakeVideo extends EventTarget {
     canPlayType(type) {
         return this.nativeHls && type === 'application/vnd.apple.mpegurl' ? 'maybe' : '';
     }
+    sourceNodes = [{ removed: false, remove() { this.removed = true; } }];
+    loads = 0;
+    querySelectorAll(selector) {
+        return selector === 'source' ? this.sourceNodes : [];
+    }
+    removeAttribute() {}
+    load() {
+        this.loads += 1;
+    }
     play() {
         this.plays += 1;
         this.paused = false;
@@ -31,7 +40,7 @@ class FakeVideo extends EventTarget {
 
 let instances;
 class FakeHls {
-    static Events = { ERROR: 'error', MANIFEST_PARSED: 'parsed' };
+    static Events = { ERROR: 'error', MANIFEST_PARSED: 'parsed', MEDIA_ATTACHED: 'attached' };
     static isSupported() {
         return true;
     }
@@ -50,8 +59,9 @@ class FakeHls {
     attachMedia(video) {
         this.media = video;
     }
-    startLoad() {
+    startLoad(position) {
         this.started = true;
+        this.startPosition = position;
     }
     destroy() {
         this.destroyed = true;
@@ -88,6 +98,63 @@ test('deferred loading starts with the first play event', async () => {
     assert.equal(instances[0].started, undefined);
     video.dispatchEvent(new Event('play'));
     assert.equal(instances[0].started, true);
+});
+
+test('a deferred player keeps its media detached until playback starts, then resumes the play', async () => {
+    const video = new FakeVideo();
+    await attachVideoSource(video, sources, { deferLoad: true });
+    assert.equal(instances[0].source, sources.hls, 'the playlist is already requested');
+    assert.equal(instances[0].media, undefined, 'no MediaSource attached to an idle player');
+
+    video.paused = false;
+    video.dispatchEvent(new Event('play'));
+    assert.equal(instances[0].media, video);
+
+    video.paused = true; // attaching the media interrupted the play
+    instances[0].handlers.attached();
+    assert.equal(video.plays, 1);
+});
+
+test('a deferred player loads no MP4 data before the visitor asks for it', async () => {
+    const video = new FakeVideo();
+    video.readyState = 4; // the markup already loaded the MP4
+    await attachVideoSource(video, sources, { deferLoad: true });
+    assert.equal(video.preload, 'none');
+    assert.equal(video.loads, 1, 'the element is reset so the running MP4 request is aborted');
+    assert.equal(video.sourceNodes[0].removed, false, 'the source stays so the native play button works');
+
+    video.dispatchEvent(new Event('play'));
+    assert.equal(video.sourceNodes[0].removed, true, 'hls.js takes over on the first play');
+
+    const eager = new FakeVideo();
+    await attachVideoSource(eager, sources, { autoplay: true });
+    assert.equal(eager.loads, 0, 'a click-to-play player is not deferred');
+});
+
+test('the position set before the first play (scrubbing, chapter click) survives the attach', async () => {
+    const video = new FakeVideo();
+    await attachVideoSource(video, sources, { deferLoad: true });
+    video.currentTime = 35; // browsers keep it as default playback start position
+    video.paused = false;
+    video.dispatchEvent(new Event('play'));
+    assert.equal(instances[0].startPosition, 35, 'hls.js starts loading at the position');
+
+    video.currentTime = 0; // attaching reset it
+    video.dispatchEvent(new Event('loadedmetadata'));
+    assert.equal(video.currentTime, 35);
+});
+
+test('without a position the first play starts at the beginning', async () => {
+    const video = new FakeVideo();
+    await attachVideoSource(video, sources, { deferLoad: true });
+    video.dispatchEvent(new Event('play'));
+    assert.equal(instances[0].startPosition, -1);
+});
+
+test('a player that is not deferred attaches its media right away', async () => {
+    const video = new FakeVideo();
+    await attachVideoSource(video, sources, { autoplay: true });
+    assert.equal(instances[0].media, video);
 });
 
 test('hls.js is not loaded when there are no Media Source Extensions: native HLS, else MP4', async () => {

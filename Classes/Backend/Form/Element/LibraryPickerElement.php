@@ -192,7 +192,7 @@ final class LibraryPickerElement extends AbstractFormElement
 
         return '<button type="button" class="' . $classes . '" role="radio" aria-checked="' . ($selected ? 'true' : 'false')
             . '" tabindex="' . ($selected ? '0' : '-1') . '" data-library-id="' . $this->e($id)
-            . '" data-library-name="' . $this->e($name) . '" aria-label="' . $this->e($ariaLabel) . '">'
+            . '" data-library-name="' . $this->e($name) . '" title="' . $this->e($name) . '" aria-label="' . $this->e($ariaLabel) . '">'
             . '<span class="vo-lib-mosaic vo-lib-mosaic--' . min(count($thumbs), self::MOSAIC_SIZE) . '">' . implode('', $mosaic) . '</span>'
             . '<span class="vo-lib-check" aria-hidden="true">' . $iconFactory->getIcon('actions-check', IconSize::SMALL)->render() . '</span>'
             . '<span class="vo-lib-name">' . $this->e($name) . '</span>'
