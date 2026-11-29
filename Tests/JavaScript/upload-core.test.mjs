@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  UploadAbort, createPosterWatcher, format, refreshList, formatBytes, pollVideo, uploadParts, withParams,
+  UploadAbort, createPosterWatcher, putBlob, format, refreshList, formatBytes, pollVideo, uploadParts, withParams,
 } from '../../Resources/Public/JavaScript/upload-core.js';
 
 const file = (size) => ({ size, slice: (start, end) => ({ size: Math.min(end, size) - start }) });
@@ -74,6 +74,30 @@ test('uploadParts gives up after three attempts', async () => {
     /HTTP 500/,
   );
   assert.equal(attempts, 3);
+});
+
+const httpError = (status) => Object.assign(new Error(`HTTP ${status}`), { status });
+
+test('a 4xx part response other than 408 and 429 is not retried and keeps its status', async () => {
+  for (const status of [400, 403, 404]) {
+    let attempts = 0;
+    await assert.rejects(
+      uploadParts(file(10), session(1), { backoffMs: 1, putPart: async () => { attempts += 1; throw httpError(status); } }),
+      new RegExp(`HTTP ${status}`),
+    );
+    assert.equal(attempts, 1, `HTTP ${status}`);
+  }
+});
+
+test('408, 429 and 5xx part responses are retried', async () => {
+  for (const status of [408, 429, 503]) {
+    let attempts = 0;
+    await assert.rejects(
+      uploadParts(file(10), session(1), { backoffMs: 1, putPart: async () => { attempts += 1; throw httpError(status); } }),
+      new RegExp(`HTTP ${status}`),
+    );
+    assert.equal(attempts, 3, `HTTP ${status}`);
+  }
 });
 
 test('a missing ETag is a configuration problem and is not retried', async () => {
@@ -217,4 +241,28 @@ test('refreshList leaves the page alone when either side has no list', async () 
   assert.equal(await refreshList('u', doc(current), { fetchText: async () => '', parse: () => doc(null) }), false);
   assert.equal(await refreshList('u', doc(null), { fetchText: async () => '', parse: () => doc(node('new')) }), false);
   assert.equal(current.replaced, null);
+});
+
+test('putBlob rejects with the HTTP status, which stops uploadParts from retrying a 403', async () => {
+  const listeners = {};
+  globalThis.XMLHttpRequest = class {
+    upload = { addEventListener() {} };
+    status = 403;
+    open() {}
+    setRequestHeader() {}
+    addEventListener(name, fn) { listeners[name] = fn; }
+    getResponseHeader() { return null; }
+    send() { listeners.load(); }
+  };
+  try {
+    await assert.rejects(putBlob('https://s.example/p1', { size: 1 }), (error) => error.status === 403 && /HTTP 403/.test(error.message));
+    let attempts = 0;
+    await assert.rejects(
+      uploadParts(file(10), session(1), { backoffMs: 1, putPart: (...args) => { attempts += 1; return putBlob(...args); } }),
+      /HTTP 403/,
+    );
+    assert.equal(attempts, 1);
+  } finally {
+    delete globalThis.XMLHttpRequest;
+  }
 });

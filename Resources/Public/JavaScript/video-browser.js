@@ -346,6 +346,8 @@ class VideoBrowserElement extends HTMLElement {
     const button = el('button', 'vo-tile');
     button.type = 'button';
     const title = video.title || video.uuid;
+    // The title is clamped to two lines in the grid: the tooltip shows it in full.
+    button.title = title;
     const duration = formatDuration(video.duration);
     const badge = this.statusBadge(video);
     button.setAttribute('aria-label', [title, duration, video.library_name, badge ? badge.textContent : '', video.error ? video.error_message : ''].filter(Boolean).join(', '));

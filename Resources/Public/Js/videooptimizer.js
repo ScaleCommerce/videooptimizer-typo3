@@ -17,6 +17,7 @@ const [
         destroyVideoSource,
         markUnavailable,
         motionReduced,
+        nameVideo,
         observeVisibility,
     },
     { parseConfig, safeUrl },
@@ -64,9 +65,7 @@ function setUpVideo(video, wrap, cfg, { click = false, shouldPlay = () => false,
     if (cfg.poster) {
         video.poster = cfg.poster;
     }
-    if (cfg.title) {
-        video.title = cfg.title;
-    }
+    nameVideo(video, cfg.title);
     if (!cfg.controls) {
         video.setAttribute('tabindex', '-1');
     }

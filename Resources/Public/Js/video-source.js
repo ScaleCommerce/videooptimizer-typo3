@@ -220,13 +220,30 @@ export function autoplayWhileVisible(video, observed = video, threshold = 0.25, 
 
 /**
  * Marks a player wrapper as unavailable: the poster stays, controls are removed and the label is
- * shown (CSS ::after from data-vo-unavailable).
+ * shown as text in a `role="status"` element inside the wrapper (announced by screen readers).
  */
-export function markUnavailable(wrapper, video, label) {
+export function markUnavailable(wrapper, video, label, doc = document, delay = 50) {
     video.controls = false;
     video.removeAttribute('src');
     wrapper.classList.add('vo-native--unavailable');
-    wrapper.setAttribute('data-vo-unavailable', label || 'Video unavailable');
+    if (wrapper.querySelector('.vo-native__notice')) {
+        return;
+    }
+    const notice = doc.createElement('span');
+    notice.className = 'vo-native__notice';
+    notice.setAttribute('role', 'status');
+    wrapper.appendChild(notice);
+    // The live region exists first and gets its text a moment later, or screen readers often stay silent.
+    setTimeout(() => {
+        notice.textContent = label || 'Video unavailable';
+    }, delay);
+}
+
+/** Gives the video its accessible name (the title of the video, set by the server). */
+export function nameVideo(video, title) {
+    if (title) {
+        video.setAttribute('aria-label', title);
+    }
 }
 
 /**

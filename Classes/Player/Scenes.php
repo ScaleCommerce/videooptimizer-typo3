@@ -85,7 +85,7 @@ final class Scenes
     /**
      * @param list<string> $titles titles by scene position; an empty one keeps the default label
      * @param string $labelFormat default label with the scene number, e.g. "Scene %d"
-     * @return list<array{index: int, start: int, time: string, thumb: string, label: string, aria: string}>
+     * @return list<array{index: int, start: int, time: string, thumb: string, label: string}>
      */
     public static function build(string $uuid, float $duration, int $count, array $titles, string $labelFormat): array
     {
@@ -108,7 +108,6 @@ final class Scenes
                 'time' => $time,
                 'thumb' => $thumb,
                 'label' => $label,
-                'aria' => $label . ' · ' . $time,
             ];
         }
 

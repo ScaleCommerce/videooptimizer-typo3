@@ -98,13 +98,20 @@ export function putBlob(url, blob, { contentType, onProgress, onXhr } = {}) {
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve(xhr.getResponseHeader('ETag') || '');
       } else {
-        reject(new Error(`HTTP ${xhr.status}`));
+        const error = new Error(`HTTP ${xhr.status}`);
+        error.status = xhr.status;
+        reject(error);
       }
     });
     xhr.addEventListener('error', () => reject(new Error('network')));
     xhr.addEventListener('abort', () => reject(new UploadAbort()));
     xhr.send(blob);
   });
+}
+
+/** A 4xx answer of the storage cannot succeed on a retry (expired URL, bad request), except 408 and 429. */
+function isPermanentStatus(status) {
+  return Number.isInteger(status) && status >= 400 && status < 500 && status !== 408 && status !== 429;
 }
 
 /**
@@ -140,7 +147,7 @@ export async function uploadParts(file, session, { signal, onProgress, onRetry, 
         if (error instanceof UploadAbort || signal?.aborted) {
           throw new UploadAbort();
         }
-        if (error.noRetry || attempt >= PART_ATTEMPTS) {
+        if (error.noRetry || isPermanentStatus(error.status) || attempt >= PART_ATTEMPTS) {
           throw error;
         }
         onRetry?.(part.partNumber, attempt + 1, PART_ATTEMPTS);
