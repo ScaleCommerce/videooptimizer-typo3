@@ -36,6 +36,7 @@ return [
                 'uploadSubtitle',
                 'downloadSubtitle',
                 'deleteSubtitle',
+                'createSubtitleLanguage',
                 'deleteSubtitleLanguage',
             ],
         ],

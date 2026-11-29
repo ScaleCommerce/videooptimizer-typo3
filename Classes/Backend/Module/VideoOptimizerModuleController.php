@@ -18,6 +18,7 @@ use Psr\Http\Message\UploadedFileInterface;
 use ScaleCommerce\VideoOptimizer\Api\ApiErrorException;
 use ScaleCommerce\VideoOptimizer\Api\EncodingOptions;
 use ScaleCommerce\VideoOptimizer\Api\VideoOptimizerClient;
+use ScaleCommerce\VideoOptimizer\Api\InvalidArgumentException;
 use ScaleCommerce\VideoOptimizer\Api\OutcomeUnknownException;
 use ScaleCommerce\VideoOptimizer\Api\VideoOptimizerException;
 use TYPO3\CMS\Backend\Routing\UriBuilder as BackendUriBuilder;
@@ -777,6 +778,8 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('uploadSubtitleToken', $this->formToken('uploadSubtitle', $videoUuid));
         $view->assign('deleteSubtitleToken', $this->formToken('deleteSubtitle', $videoUuid));
         $view->assign('deleteLanguageUrl', $this->moduleUrl('deleteSubtitleLanguage', ['libraryId' => $libraryId, 'videoUuid' => $videoUuid]));
+        $view->assign('createLanguageUrl', $this->moduleUrl('createSubtitleLanguage', ['libraryId' => $libraryId, 'videoUuid' => $videoUuid]));
+        $view->assign('createLanguageToken', $this->formToken('createSubtitleLanguage', $videoUuid));
         $view->assign('deleteLanguageToken', $this->formToken('deleteSubtitleLanguage', $videoUuid));
 
         $this->addBackButton($view, $this->moduleUrl('videos', ['libraryId' => $libraryId]), 'nav.backToVideos');
@@ -902,6 +905,51 @@ final class VideoOptimizerModuleController extends ActionController implements L
         }
 
         return $this->redirect('subtitles', null, null, ['libraryId' => $libraryId, 'videoUuid' => $videoUuid]);
+    }
+
+    /**
+     * Add a subtitle language to the organization (the languages uploads can choose from).
+     */
+    public function createSubtitleLanguageAction(
+        string $libraryId = '',
+        string $videoUuid = '',
+        string $formToken = '',
+        string $code = '',
+        string $label = '',
+    ): ResponseInterface {
+        $redirectArguments = ['libraryId' => $libraryId, 'videoUuid' => $videoUuid];
+        if (($denied = $this->guardMutation('manage', 'subtitles', $redirectArguments)) !== null) {
+            return $denied;
+        }
+        if (!$this->validateFormToken($formToken, 'createSubtitleLanguage', $videoUuid)) {
+            $this->flash('flash.invalidToken', ContextualFeedbackSeverity::ERROR);
+
+            return $this->redirect('subtitles', null, null, $redirectArguments);
+        }
+
+        $code = trim($code);
+        if ($code === '') {
+            $this->flash('flash.subtitleLanguage.codeRequired', ContextualFeedbackSeverity::ERROR);
+
+            return $this->redirect('subtitles', null, null, $redirectArguments);
+        }
+
+        try {
+            $this->client->createSubtitleLanguage($code, $label);
+            $this->flash('flash.subtitleLanguage.created', ContextualFeedbackSeverity::OK, [$code]);
+        } catch (InvalidArgumentException) {
+            $this->flash('flash.subtitleLanguage.invalidCode', ContextualFeedbackSeverity::ERROR);
+        } catch (ApiErrorException $exception) {
+            if ($exception->getHttpStatus() === 409) {
+                $this->flash('flash.subtitleLanguage.exists', ContextualFeedbackSeverity::WARNING, [$code]);
+            } else {
+                $this->flashText($exception->getMessage(), ContextualFeedbackSeverity::ERROR);
+            }
+        } catch (VideoOptimizerException $exception) {
+            $this->flashText($exception->getMessage(), ContextualFeedbackSeverity::ERROR);
+        }
+
+        return $this->redirect('subtitles', null, null, $redirectArguments);
     }
 
     /**

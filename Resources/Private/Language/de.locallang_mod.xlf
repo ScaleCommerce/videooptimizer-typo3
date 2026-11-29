@@ -687,6 +687,42 @@
                 <source>Subtitle language %s deleted.</source>
                 <target>Untertitelsprache %s gelöscht.</target>
             </trans-unit>
+            <trans-unit id="subtitles.languages.add.title">
+                <source>Add a subtitle language</source>
+                <target>Untertitelsprache hinzufügen</target>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.code">
+                <source>Language code (BCP 47) *</source>
+                <target>Sprachcode (BCP 47) *</target>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.label">
+                <source>Label (optional)</source>
+                <target>Bezeichnung (optional)</target>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.submit">
+                <source>Add language</source>
+                <target>Sprache hinzufügen</target>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.help">
+                <source>Examples: de, en-GB, pt-BR. Without a label the platform uses the language name.</source>
+                <target>Beispiele: de, en-GB, pt-BR. Ohne Bezeichnung verwendet die Plattform den Sprachnamen.</target>
+            </trans-unit>
+            <trans-unit id="flash.subtitleLanguage.created">
+                <source>Subtitle language %s added.</source>
+                <target>Untertitelsprache %s hinzugefügt.</target>
+            </trans-unit>
+            <trans-unit id="flash.subtitleLanguage.codeRequired">
+                <source>Please enter a language code.</source>
+                <target>Bitte geben Sie einen Sprachcode ein.</target>
+            </trans-unit>
+            <trans-unit id="flash.subtitleLanguage.invalidCode">
+                <source>Invalid language code. Use a BCP 47 tag such as de or en-GB.</source>
+                <target>Ungültiger Sprachcode. Bitte verwenden Sie ein BCP-47-Kürzel wie de oder en-GB.</target>
+            </trans-unit>
+            <trans-unit id="flash.subtitleLanguage.exists">
+                <source>The subtitle language %s already exists.</source>
+                <target>Die Untertitelsprache %s existiert bereits.</target>
+            </trans-unit>
             <trans-unit id="flash.subtitleLanguage.inUse">
                 <source>The subtitle language %s is still used by videos. Delete those subtitles first.</source>
                 <target>Die Untertitelsprache %s wird noch von Videos verwendet. Löschen Sie zuerst deren Untertitel.</target>

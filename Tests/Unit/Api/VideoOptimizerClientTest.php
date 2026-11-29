@@ -675,4 +675,37 @@ final class VideoOptimizerClientTest extends TestCase
         $this->expectException(ApiErrorException::class);
         $client->createLibrary(['name' => 'L']);
     }
+
+    #[Test]
+    public function createsASubtitleLanguageWithCodeAndTrimmedLabel(): void
+    {
+        $client = $this->client([self::json(['data' => ['code' => 'pt-BR', 'label' => 'Português']], 201)]);
+
+        $client->createSubtitleLanguage(' pt-BR ', str_repeat('ä', 70));
+
+        $request = $this->history[0]['request'];
+        self::assertSame('POST', $request->getMethod());
+        self::assertStringEndsWith('/subtitle-languages', (string)$request->getUri());
+        $payload = json_decode((string)$request->getBody(), true);
+        self::assertSame('pt-BR', $payload['code']);
+        self::assertSame(60, mb_strlen($payload['label']));
+        self::assertContains('vo_sublangs', $this->store->flushed);
+    }
+
+    #[Test]
+    public function createsASubtitleLanguageWithoutLabel(): void
+    {
+        $client = $this->client([self::json(['data' => ['code' => 'de']], 201)]);
+
+        $client->createSubtitleLanguage('de');
+
+        self::assertSame(['code' => 'de'], json_decode((string)$this->history[0]['request']->getBody(), true));
+    }
+
+    #[Test]
+    public function rejectsInvalidSubtitleLanguageCodesOnCreate(): void
+    {
+        $this->expectException(\ScaleCommerce\VideoOptimizer\Api\InvalidArgumentException::class);
+        $this->client([])->createSubtitleLanguage('de DE');
+    }
 }

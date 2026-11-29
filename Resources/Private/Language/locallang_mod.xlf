@@ -517,6 +517,33 @@
             <trans-unit id="flash.subtitleLanguage.deleted">
                 <source>Subtitle language %s deleted.</source>
             </trans-unit>
+            <trans-unit id="subtitles.languages.add.title">
+                <source>Add a subtitle language</source>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.code">
+                <source>Language code (BCP 47) *</source>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.label">
+                <source>Label (optional)</source>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.submit">
+                <source>Add language</source>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.help">
+                <source>Examples: de, en-GB, pt-BR. Without a label the platform uses the language name.</source>
+            </trans-unit>
+            <trans-unit id="flash.subtitleLanguage.created">
+                <source>Subtitle language %s added.</source>
+            </trans-unit>
+            <trans-unit id="flash.subtitleLanguage.codeRequired">
+                <source>Please enter a language code.</source>
+            </trans-unit>
+            <trans-unit id="flash.subtitleLanguage.invalidCode">
+                <source>Invalid language code. Use a BCP 47 tag such as de or en-GB.</source>
+            </trans-unit>
+            <trans-unit id="flash.subtitleLanguage.exists">
+                <source>The subtitle language %s already exists.</source>
+            </trans-unit>
             <trans-unit id="flash.subtitleLanguage.inUse">
                 <source>The subtitle language %s is still used by videos. Delete those subtitles first.</source>
             </trans-unit>

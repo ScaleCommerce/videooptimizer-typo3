@@ -744,8 +744,10 @@ final class VideoOptimizerClient implements LoggerAwareInterface
     public function createSubtitleLanguage(string $code, ?string $label = null): array
     {
         $payload = ['code' => $this->assertLanguageCode($code)];
-        if (trim((string)$label) !== '') {
-            $payload['label'] = trim($label);
+        $label = trim((string)$label);
+        if ($label !== '') {
+            // The API accepts at most 60 characters.
+            $payload['label'] = mb_substr($label, 0, 60);
         }
 
         $body = $this->request('POST', '/subtitle-languages', ['json' => $payload], retry: false);
