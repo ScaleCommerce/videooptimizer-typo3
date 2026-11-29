@@ -495,6 +495,14 @@
                 <source>Creating "%s" did not get an answer in time. The library may still have been created: check the list before trying again.</source>
                 <target>Beim Anlegen von „%s“ kam keine Antwort rechtzeitig an. Die Bibliothek wurde möglicherweise trotzdem angelegt: Bitte prüfen Sie zuerst die Liste, bevor Sie es erneut versuchen.</target>
             </trans-unit>
+            <trans-unit id="list.error.tokenMissing">
+                <source>No API token is configured. Enter it under System > Settings > Extension Configuration > videooptimizer (or set the environment variable VO_API_TOKEN).</source>
+                <target>Es ist kein API-Token konfiguriert. Tragen Sie es unter System > Einstellungen > Extension-Konfiguration > videooptimizer ein (oder setzen Sie die Umgebungsvariable VO_API_TOKEN).</target>
+            </trans-unit>
+            <trans-unit id="list.error.tokenRejected">
+                <source>The VideoOptimizer API rejected the token. Check it under System > Settings > Extension Configuration > videooptimizer (or the environment variable VO_API_TOKEN).</source>
+                <target>Die VideoOptimizer-API hat das Token abgelehnt. Prüfen Sie das Token unter System > Einstellungen > Extension-Konfiguration > videooptimizer (bzw. in der Umgebungsvariable VO_API_TOKEN).</target>
+            </trans-unit>
             <trans-unit id="flash.library.updated">
                 <source>Library "%s" updated.</source>
                 <target>Bibliothek „%s“ aktualisiert.</target>

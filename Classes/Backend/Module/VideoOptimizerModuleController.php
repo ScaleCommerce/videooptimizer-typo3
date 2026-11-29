@@ -76,22 +76,31 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $savings = [];
         $encodings = ['codecs' => [], 'resolutions' => []];
         $errorMessage = '';
-        try {
-            $libraries = $this->client->listLibraries();
-        } catch (VideoOptimizerException $exception) {
-            $errorMessage = $exception->getMessage();
+        $tokenProblem = false;
+        if (!$this->client->hasToken()) {
+            $tokenProblem = true;
+            $errorMessage = $this->label('list.error.tokenMissing');
+        } else {
+            try {
+                $libraries = $this->client->listLibraries();
+            } catch (VideoOptimizerException $exception) {
+                $tokenProblem = self::isTokenRejection($exception);
+                $errorMessage = $tokenProblem ? $this->label('list.error.tokenRejected') : $exception->getMessage();
+            }
         }
 
-        try {
-            $savings = $this->client->getSavings();
-        } catch (VideoOptimizerException) {
-            $savings = [];
-        }
+        if (!$tokenProblem) {
+            try {
+                $savings = $this->client->getSavings();
+            } catch (VideoOptimizerException) {
+                $savings = [];
+            }
 
-        try {
-            $encodings = $this->client->listEncodings();
-        } catch (VideoOptimizerException) {
-            $encodings = ['codecs' => [], 'resolutions' => []];
+            try {
+                $encodings = $this->client->listEncodings();
+            } catch (VideoOptimizerException) {
+                $encodings = ['codecs' => [], 'resolutions' => []];
+            }
         }
         $encodingChoices = [
             'codecs' => $this->encodingChoices($encodings['codecs']),
@@ -134,6 +143,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('savings', $savings);
         $view->assign('encodings', $encodingChoices);
         $view->assign('errorMessage', $errorMessage);
+        $view->assign('tokenProblem', $tokenProblem);
         $view->assign('createUrl', $this->moduleUrl('create'));
         $view->assign('createToken', $this->formToken('create'));
 
@@ -1007,6 +1017,14 @@ final class VideoOptimizerModuleController extends ActionController implements L
     /**
      * Append a time-based query parameter so the browser re-fetches an image the CDN serves with max-age.
      */
+    /**
+     * The API refused the token (401; a 403 can also be a plan limit and keeps the API message): the generic English API message does not tell the editor what to do.
+     */
+    public static function isTokenRejection(\Throwable $exception): bool
+    {
+        return $exception instanceof ApiErrorException && $exception->getHttpStatus() === 401;
+    }
+
     public static function cacheBusted(string $url, ?int $time = null): string
     {
         if ($url === '') {

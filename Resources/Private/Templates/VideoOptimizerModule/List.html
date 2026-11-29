@@ -41,6 +41,7 @@
         </div>
     </f:if>
 
+    <f:if condition="{tokenProblem}"><f:else>
     <div class="table-fit">
         <table class="table table-hover vo-table">
             <thead>
@@ -206,6 +207,7 @@
         </form>
     </div>
     <p class="small text-body-secondary mt-2"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.hint" /></p>
+    </f:else></f:if>
 </f:section>
 
 </html>

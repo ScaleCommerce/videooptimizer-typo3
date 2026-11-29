@@ -373,6 +373,12 @@
             <trans-unit id="flash.library.createUnknown">
                 <source>Creating "%s" did not get an answer in time. The library may still have been created: check the list before trying again.</source>
             </trans-unit>
+            <trans-unit id="list.error.tokenMissing">
+                <source>No API token is configured. Enter it under System > Settings > Extension Configuration > videooptimizer (or set the environment variable VO_API_TOKEN).</source>
+            </trans-unit>
+            <trans-unit id="list.error.tokenRejected">
+                <source>The VideoOptimizer API rejected the token. Check it under System > Settings > Extension Configuration > videooptimizer (or the environment variable VO_API_TOKEN).</source>
+            </trans-unit>
             <trans-unit id="flash.library.updated">
                 <source>Library "%s" updated.</source>
             </trans-unit>
