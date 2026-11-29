@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ScaleCommerce\VideoOptimizer\Backend\Module;
 
 use ScaleCommerce\VideoOptimizer\Backend\Http\SubtitleDownload;
+use ScaleCommerce\VideoOptimizer\Backend\Input\FormDraft;
 use ScaleCommerce\VideoOptimizer\Backend\Input\UploadRequest;
 use ScaleCommerce\VideoOptimizer\Backend\Input\VideoInput;
 use ScaleCommerce\VideoOptimizer\Backend\Input\VideoPaging;
@@ -102,9 +103,10 @@ final class VideoOptimizerModuleController extends ActionController implements L
                 $encodings = ['codecs' => [], 'resolutions' => []];
             }
         }
+        $draft = $this->draft('create', '');
         $encodingChoices = [
-            'codecs' => $this->encodingChoices($encodings['codecs']),
-            'resolutions' => $this->encodingChoices($encodings['resolutions']),
+            'codecs' => $this->encodingChoices($encodings['codecs'], [(string)($draft['codec'] ?? '')]),
+            'resolutions' => $this->encodingChoices($encodings['resolutions'], is_array($draft['resolutions'] ?? null) ? $draft['resolutions'] : []),
         ];
 
         $libraryRows = [];
@@ -113,10 +115,19 @@ final class VideoOptimizerModuleController extends ActionController implements L
                 continue;
             }
             $id = (string)($library['id'] ?? '');
+            $edit = $this->draft('updateLibrary', $id);
             $resolutionKeys = array_values(array_filter(array_map('trim', explode(',', (string)($library['resolutions'] ?? '')))));
-            $resolutionOptions = EncodingOptions::editChoices((array)($library['available_resolutions'] ?? []), $resolutionKeys);
+            $resolutionOptions = EncodingOptions::editChoices(
+                (array)($library['available_resolutions'] ?? []),
+                is_array($edit['resolutions'] ?? null) ? $edit['resolutions'] : $resolutionKeys
+            );
             $libraryRows[] = [
                 'id' => $id,
+                'draft' => $edit,
+                'editName' => (string)($edit['name'] ?? $library['name'] ?? ''),
+                'editDescription' => (string)($edit['description'] ?? $library['description'] ?? ''),
+                'editCodec' => (string)($edit['codec'] ?? $library['codec'] ?? ''),
+                'editQuality' => (string)($edit['encodingQuality'] ?? ($library['encoding_quality'] ?? '')),
                 'name' => (string)($library['name'] ?? ''),
                 'description' => (string)($library['description'] ?? ''),
                 'codec' => (string)($library['codec'] ?? ''),
@@ -144,6 +155,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('encodings', $encodingChoices);
         $view->assign('errorMessage', $errorMessage);
         $view->assign('tokenProblem', $tokenProblem);
+        $view->assign('draft', $draft);
         $view->assign('createUrl', $this->moduleUrl('create'));
         $view->assign('createToken', $this->formToken('create'));
 
@@ -170,6 +182,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
             return $this->redirect('list');
         }
 
+        $this->keepDraft('create', '');
         $name = trim($name);
         if ($name === '') {
             $this->flash('flash.library.nameRequired', ContextualFeedbackSeverity::ERROR);
@@ -190,6 +203,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
 
             $library = $this->client->createLibrary($payload);
             $id = substr((string)($library['id'] ?? ''), 0, 8);
+            $this->discardDraft('create', '');
             $this->flash('flash.library.created', ContextualFeedbackSeverity::OK, [$name, $id]);
         } catch (OutcomeUnknownException) {
             $this->flash('flash.library.createUnknown', ContextualFeedbackSeverity::WARNING, [$name]);
@@ -221,6 +235,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
             return $this->redirect('list');
         }
 
+        $this->keepDraft('updateLibrary', $libraryId);
         try {
             $payload = [];
             foreach (['name' => trim($name), 'resolutions' => implode(',', array_filter(array_map('strval', $resolutions))), 'codec' => trim($codec)] as $key => $value) {
@@ -243,6 +258,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
             }
 
             $library = $this->client->updateLibrary($libraryId, $payload);
+            $this->discardDraft('updateLibrary', $libraryId);
             $this->flash('flash.library.updated', ContextualFeedbackSeverity::OK, [(string)($library['name'] ?? $libraryId)]);
         } catch (VideoOptimizerException $exception) {
             $this->flashText($exception->getMessage(), ContextualFeedbackSeverity::ERROR);
@@ -360,6 +376,8 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('library', $library);
         $view->assign('libraryId', $libraryId);
         $view->assign('videoRows', $this->formatVideoRows($videos, $libraryId));
+        $view->assign('draftIngest', $this->draft('ingest', $libraryId));
+        $view->assign('draftUpload', $this->draft('upload', $libraryId));
         $codec = trim((string)($library['codec'] ?? ''));
         $resolutions = trim(implode(', ', array_filter(array_map('trim', explode(',', (string)($library['resolutions'] ?? ''))))));
         $summary = [$this->label('videos.summary.count', [$tagFilter === '' && isset($library['video_count']) ? (int)$library['video_count'] : count($videos)])];
@@ -418,6 +436,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
             return $this->redirect('videos', null, null, ['libraryId' => $libraryId]);
         }
 
+        $this->keepDraft('upload', $libraryId);
         $uploadedFile = $this->request->getUploadedFiles()['file'] ?? null;
         if (!$uploadedFile instanceof UploadedFileInterface || $uploadedFile->getError() !== \UPLOAD_ERR_OK) {
             $this->flash('flash.upload.noFile', ContextualFeedbackSeverity::ERROR);
@@ -466,6 +485,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
                 VideoInput::parseTags($tags),
                 VideoInput::parseMetadata($metadata),
             );
+            $this->discardDraft('upload', $libraryId);
             $this->flash('flash.upload.done', ContextualFeedbackSeverity::OK, [$filename, substr((string)$result['uuid'], 0, 8)]);
         } catch (VideoOptimizerException $exception) {
             $this->flashText($exception->getMessage(), ContextualFeedbackSeverity::ERROR);
@@ -500,6 +520,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
             return $this->redirect('videos', null, null, ['libraryId' => $libraryId]);
         }
 
+        $this->keepDraft('ingest', $libraryId);
         $sourceUrl = trim($sourceUrl);
         if (($urlError = $this->validateSourceUrl($sourceUrl)) !== null) {
             $this->flashText($urlError, ContextualFeedbackSeverity::ERROR);
@@ -521,6 +542,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
                 VideoInput::parseTags($tags),
                 VideoInput::parseMetadata($metadata),
             );
+            $this->discardDraft('ingest', $libraryId);
             $this->flash('flash.ingest.done', ContextualFeedbackSeverity::OK, [substr((string)$result['uuid'], 0, 8)]);
         } catch (ApiErrorException $exception) {
             if ($exception->getApiCode() === 'source_url_video_platform') {
@@ -614,6 +636,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
             return $this->redirect('videos', null, null, $redirectArguments);
         }
 
+        $this->keepDraft('setMetadata', $videoUuid);
         try {
             $parsed = VideoInput::parseMetadataDetailed($metadata);
             if ($parsed['invalid'] !== []) {
@@ -625,6 +648,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
             // The API merges metadata: compare with the current state so removed lines delete their keys.
             $current = (array)($this->client->getVideoFresh($videoUuid)['metadata'] ?? []);
             $patch = VideoInput::metadataPatch($current, $parsed['metadata']);
+            $this->discardDraft('setMetadata', $videoUuid);
             if ($patch === []) {
                 $this->flash('flash.video.metadataUnchanged', ContextualFeedbackSeverity::INFO);
             } else {
@@ -783,6 +807,8 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('libraryId', $libraryId);
         $view->assign('videoUuid', $videoUuid);
         $view->assign('videoTitle', $videoTitle);
+        $view->assign('draftSubtitle', $this->draft('uploadSubtitle', $videoUuid));
+        $view->assign('draftLanguage', $this->draft('createSubtitleLanguage', $videoUuid));
         $view->assign('tracks', array_values(array_filter($tracks, 'is_array')));
         $view->assign('languages', array_map(
             static fn(array $l): array => [
@@ -825,6 +851,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
             return $this->redirect('subtitles', null, null, ['libraryId' => $libraryId, 'videoUuid' => $videoUuid]);
         }
 
+        $this->keepDraft('uploadSubtitle', $videoUuid);
         $language = trim($language);
         if ($language === '') {
             $this->flash('flash.subtitle.languageRequired', ContextualFeedbackSeverity::ERROR);
@@ -859,6 +886,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
 
             $kindValue = in_array($kind, ['subtitles', 'captions'], true) ? $kind : null;
             $this->client->uploadSubtitle($videoUuid, $tmpPath, $language, $kindValue, $isDefault);
+            $this->discardDraft('uploadSubtitle', $videoUuid);
             $this->flash('flash.subtitle.uploaded', ContextualFeedbackSeverity::OK, [$language]);
         } catch (VideoOptimizerException $exception) {
             $this->flashText($exception->getMessage(), ContextualFeedbackSeverity::ERROR);
@@ -949,6 +977,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
             return $this->redirect('subtitles', null, null, $redirectArguments);
         }
 
+        $this->keepDraft('createSubtitleLanguage', $videoUuid);
         $code = trim($code);
         if ($code === '') {
             $this->flash('flash.subtitleLanguage.codeRequired', ContextualFeedbackSeverity::ERROR);
@@ -958,6 +987,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
 
         try {
             $this->client->createSubtitleLanguage($code, $label);
+            $this->discardDraft('createSubtitleLanguage', $videoUuid);
             $this->flash('flash.subtitleLanguage.created', ContextualFeedbackSeverity::OK, [$code]);
         } catch (InvalidArgumentException) {
             $this->flash('flash.subtitleLanguage.invalidCode', ContextualFeedbackSeverity::ERROR);
@@ -1042,6 +1072,30 @@ final class VideoOptimizerModuleController extends ActionController implements L
         }
 
         return $url . (str_contains($url, '?') ? '&' : '?') . 'vo=' . ($time ?? time());
+    }
+
+    /**
+     * Keep the submitted form values for the redirect that follows an error; {@see discardDraft()} on success.
+     */
+    private function keepDraft(string $form, string $instance): void
+    {
+        $body = $this->request->getParsedBody();
+        FormDraft::remember($GLOBALS['BE_USER'] ?? null, $form, $instance, is_array($body) ? $body : []);
+    }
+
+    private function discardDraft(string $form, string $instance): void
+    {
+        FormDraft::take($GLOBALS['BE_USER'] ?? null, $form, $instance);
+    }
+
+    /**
+     * Values the editor typed before an error sent them back to this form (empty when there are none).
+     *
+     * @return array<string, string|list<string>>
+     */
+    private function draft(string $form, string $instance): array
+    {
+        return FormDraft::take($GLOBALS['BE_USER'] ?? null, $form, $instance);
     }
 
     private function createView(): ModuleTemplate
@@ -1150,9 +1204,10 @@ final class VideoOptimizerModuleController extends ActionController implements L
      * Options for the create form: add-ons the organization has not unlocked stay visible but disabled.
      *
      * @param array<mixed> $options
-     * @return list<array{key: string, label: string, available: bool}>
+     * @param list<string> $selected keys to preselect (a draft after an error)
+     * @return list<array{key: string, label: string, available: bool, selected: bool}>
      */
-    private function encodingChoices(array $options): array
+    private function encodingChoices(array $options, array $selected = []): array
     {
         $choices = [];
         foreach (EncodingOptions::normalize($options) as $option) {
@@ -1162,7 +1217,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
             } elseif ($option['addon']) {
                 $label = $this->label('list.encoding.addon', [$label]);
             }
-            $choices[] = ['key' => $option['key'], 'label' => $label, 'available' => $option['available']];
+            $choices[] = ['key' => $option['key'], 'label' => $label, 'available' => $option['available'], 'selected' => $option['available'] && in_array($option['key'], $selected, true)];
         }
 
         return $choices;
@@ -1217,6 +1272,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
                 default => ucfirst($status),
             };
 
+            $metadataDraft = $this->draft('setMetadata', $uuid);
             $rows[] = [
                 'uuid' => $uuid,
                 'title' => trim((string)($video['title'] ?? '')) !== ''
@@ -1230,7 +1286,8 @@ final class VideoOptimizerModuleController extends ActionController implements L
                 'created' => (string)($video['created_at'] ?? ''),
                 'tags' => implode(', ', array_map('strval', (array)($video['tags'] ?? []))),
                 'metadata' => $this->formatMetadata((array)($video['metadata'] ?? [])),
-                'metadataLines' => VideoInput::metadataToLines((array)($video['metadata'] ?? [])),
+                'draftOpen' => $metadataDraft !== [],
+                'metadataLines' => (string)($metadataDraft['metadata'] ?? VideoInput::metadataToLines((array)($video['metadata'] ?? []))),
                 'setMetadataUrl' => $this->moduleUrl('setMetadata', ['libraryId' => $libraryId, 'videoUuid' => $uuid]),
                 'setMetadataToken' => $this->formToken('setMetadata', $uuid),
                 'thumbnailUrl' => MediaUrl::safe($video['poster_url'] ?? '') ?: MediaUrl::safe($video['thumbnail_url'] ?? ''),

@@ -85,7 +85,7 @@
                     </tr>
                     <tr class="vo-manage-row">
                         <td colspan="6">
-                            <details class="vo-details">
+                            <details class="vo-details"{f:if(condition: library.draft, then: ' open')}>
                                 <summary><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.row.manage" /></summary>
                                 <div class="card card-body mt-2">
                                     <form action="{library.updateUrl}" method="post" class="row g-3">
@@ -93,18 +93,18 @@
                                         <input type="hidden" name="formToken" value="{library.updateToken}">
                                         <div class="col-md-3">
                                             <label for="vo-edit-name-{library.id}" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.edit.name" /></label>
-                                            <input type="text" id="vo-edit-name-{library.id}" name="name" value="{library.name}" class="form-control">
+                                            <input type="text" id="vo-edit-name-{library.id}" name="name" value="{library.editName}" class="form-control">
                                         </div>
                                         <div class="col-md-3">
                                             <label for="vo-edit-description-{library.id}" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.edit.description" /></label>
-                                            <input type="text" id="vo-edit-description-{library.id}" name="description" value="{library.description}" class="form-control">
+                                            <input type="text" id="vo-edit-description-{library.id}" name="description" value="{library.editDescription}" class="form-control">
                                         </div>
                                         <div class="col-md-3">
                                             <label for="vo-edit-codec-{library.id}" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.edit.codec" /></label>
                                             <select id="vo-edit-codec-{library.id}" name="codec" class="form-select">
                                                 <option value=""><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.codecDefault" /></option>
                                                 <f:for each="{library.availableCodecs}" as="codecKey">
-                                                    <option value="{codecKey}"{f:if(condition: '{library.codec} == {codecKey}', then: ' selected')}>{codecKey}</option>
+                                                    <option value="{codecKey}"{f:if(condition: '{library.editCodec} == {codecKey}', then: ' selected')}>{codecKey}</option>
                                                 </f:for>
                                             </select>
                                         </div>
@@ -120,8 +120,8 @@
                                             <label for="vo-edit-quality-{library.id}" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.edit.quality" /></label>
                                             <select id="vo-edit-quality-{library.id}" name="encodingQuality" class="form-select">
                                                 <option value=""><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.unchanged" /></option>
-                                                <option value="performance"{f:if(condition: '{library.encodingQuality} == \'performance\'', then: ' selected')}><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.performance" /></option>
-                                                <option value="quality"{f:if(condition: '{library.encodingQuality} == \'quality\'', then: ' selected')}><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.quality" /></option>
+                                                <option value="performance"{f:if(condition: '{library.editQuality} == \'performance\'', then: ' selected')}><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.performance" /></option>
+                                                <option value="quality"{f:if(condition: '{library.editQuality} == \'quality\'', then: ' selected')}><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.quality" /></option>
                                             </select>
                                             <div class="form-text"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.help" /></div>
                                         </div>
@@ -169,18 +169,18 @@
             <input type="hidden" name="formToken" value="{createToken}">
             <div class="col-md-3">
                 <label for="vo-lib-name" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.name" /></label>
-                <input type="text" id="vo-lib-name" name="name" required class="form-control">
+                <input type="text" id="vo-lib-name" name="name" value="{draft.name}" required class="form-control">
             </div>
             <div class="col-md-3">
                 <label for="vo-lib-description" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.description" /></label>
-                <input type="text" id="vo-lib-description" name="description" class="form-control">
+                <input type="text" id="vo-lib-description" name="description" value="{draft.description}" class="form-control">
             </div>
             <div class="col-md-3">
                 <label for="vo-lib-codec" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.codec" /></label>
                 <select id="vo-lib-codec" name="codec" class="form-select">
                     <option value=""><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.codecDefault" /></option>
                     <f:for each="{encodings.codecs}" as="encoding">
-                        <option value="{encoding.key}"{f:if(condition: '{encoding.available} == 0', then: ' disabled')}>{encoding.label}</option>
+                        <option value="{encoding.key}"{f:if(condition: '{encoding.available} == 0', then: ' disabled')}{f:if(condition: encoding.selected, then: ' selected')}>{encoding.label}</option>
                     </f:for>
                 </select>
             </div>
@@ -188,7 +188,7 @@
                 <label for="vo-lib-resolutions" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.resolutions" /></label>
                 <select id="vo-lib-resolutions" name="resolutions[]" multiple size="4" class="form-select">
                     <f:for each="{encodings.resolutions}" as="resolution">
-                        <option value="{resolution.key}"{f:if(condition: '{resolution.available} == 0', then: ' disabled')}>{resolution.label}</option>
+                        <option value="{resolution.key}"{f:if(condition: '{resolution.available} == 0', then: ' disabled')}{f:if(condition: resolution.selected, then: ' selected')}>{resolution.label}</option>
                     </f:for>
                 </select>
             </div>
@@ -196,8 +196,8 @@
                 <label for="vo-lib-quality" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.quality" /></label>
                 <select id="vo-lib-quality" name="encodingQuality" class="form-select">
                     <option value=""><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.codecDefault" /></option>
-                    <option value="performance"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.performance" /></option>
-                    <option value="quality"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.quality" /></option>
+                    <option value="performance"{f:if(condition: '{draft.encodingQuality} == \'performance\'', then: ' selected')}><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.performance" /></option>
+                    <option value="quality"{f:if(condition: '{draft.encodingQuality} == \'quality\'', then: ' selected')}><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.quality" /></option>
                 </select>
                 <div class="form-text"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.help" /></div>
             </div>

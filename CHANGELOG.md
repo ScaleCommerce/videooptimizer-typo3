@@ -2,6 +2,11 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Module: what you typed into a form (library, upload, URL import, metadata, subtitles) is still there after a validation or API error, kept in the backend session for one redirect ([#34](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/34)).
+
 ## [2.3.1] - 2026-11-29
 
 ### Upgrade

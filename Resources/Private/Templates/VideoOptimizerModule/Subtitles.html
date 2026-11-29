@@ -77,7 +77,7 @@
                 <select id="vo-sub-language" name="language" required class="form-select">
                     <option value=""><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:subtitles.upload.languageChoose" /></option>
                     <f:for each="{languages}" as="language">
-                        <option value="{language.code}">{language.label} ({language.code})</option>
+                        <option value="{language.code}"{f:if(condition: '{draftSubtitle.language} == {language.code}', then: ' selected')}>{language.label} ({language.code})</option>
                     </f:for>
                 </select>
             </div>
@@ -85,13 +85,13 @@
                 <label for="vo-sub-kind" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:subtitles.upload.kind" /></label>
                 <select id="vo-sub-kind" name="kind" class="form-select">
                     <option value=""><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:subtitles.upload.kind.auto" /></option>
-                    <option value="subtitles"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:subtitles.upload.kind.subtitles" /></option>
-                    <option value="captions"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:subtitles.upload.kind.captions" /></option>
+                    <option value="subtitles"{f:if(condition: '{draftSubtitle.kind} == \'subtitles\'', then: ' selected')}><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:subtitles.upload.kind.subtitles" /></option>
+                    <option value="captions"{f:if(condition: '{draftSubtitle.kind} == \'captions\'', then: ' selected')}><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:subtitles.upload.kind.captions" /></option>
                 </select>
             </div>
             <div class="col-md-3 d-flex align-items-center gap-3">
                 <div class="form-check mb-0">
-                    <input type="checkbox" id="vo-sub-default" name="isDefault" value="1" class="form-check-input">
+                    <input type="checkbox" id="vo-sub-default" name="isDefault" value="1"{f:if(condition: draftSubtitle.isDefault, then: ' checked')} class="form-check-input">
                     <label for="vo-sub-default" class="form-check-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:subtitles.upload.default" /></label>
                 </div>
                 <button type="submit" class="btn btn-primary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:subtitles.upload.submit" /></button>
@@ -133,11 +133,11 @@
             <input type="hidden" name="formToken" value="{createLanguageToken}">
             <div class="col-md-4">
                 <label for="vo-lang-code" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:subtitles.languages.add.code" /></label>
-                <input type="text" id="vo-lang-code" name="code" required maxlength="35" pattern="[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*" placeholder="de, en-GB, pt-BR" class="form-control">
+                <input type="text" id="vo-lang-code" name="code" value="{draftLanguage.code}" required maxlength="35" pattern="[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*" placeholder="de, en-GB, pt-BR" class="form-control">
             </div>
             <div class="col-md-5">
                 <label for="vo-lang-label" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:subtitles.languages.add.label" /></label>
-                <input type="text" id="vo-lang-label" name="label" maxlength="60" class="form-control">
+                <input type="text" id="vo-lang-label" name="label" value="{draftLanguage.label}" maxlength="60" class="form-control">
             </div>
             <div class="col-md-3">
                 <button type="submit" class="btn btn-primary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:subtitles.languages.add.submit" /></button>

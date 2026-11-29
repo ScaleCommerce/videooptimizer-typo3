@@ -91,7 +91,7 @@
                         </tr>
                         <tr class="vo-manage-row">
                             <td colspan="6">
-                                <details class="vo-details">
+                                <details class="vo-details"{f:if(condition: video.draftOpen, then: ' open')}>
                                     <summary><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.row.manage" /></summary>
                                     <div class="card card-body mt-2 vstack gap-3">
                                         <form action="{video.renameUrl}" method="post" class="row g-2 align-items-end">
@@ -185,15 +185,15 @@
                     </div>
                     <div>
                         <label for="vo-upload-title" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.form.title" /></label>
-                        <input type="text" id="vo-upload-title" name="title" class="form-control">
+                        <input type="text" id="vo-upload-title" name="title" value="{draftUpload.title}" class="form-control">
                     </div>
                     <div>
                         <label for="vo-upload-tags" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.form.tags" /></label>
-                        <input type="text" id="vo-upload-tags" name="tags" list="vo-all-tags" class="form-control">
+                        <input type="text" id="vo-upload-tags" name="tags" value="{draftUpload.tags}" list="vo-all-tags" class="form-control">
                     </div>
                     <div>
                         <label for="vo-upload-metadata" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.form.metadata" /></label>
-                        <textarea id="vo-upload-metadata" name="metadata" rows="3" placeholder="campaign: summer-2026&#10;category: hero-video" class="form-control"></textarea>
+                        <textarea id="vo-upload-metadata" name="metadata" rows="3" placeholder="campaign: summer-2026&#10;category: hero-video" class="form-control">{draftUpload.metadata}</textarea>
                         <div class="form-text"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.form.metadataHelp" /></div>
                     </div>
                     <div>
@@ -208,20 +208,20 @@
                     <input type="hidden" name="formToken" value="{ingestToken}">
                     <div>
                         <label for="vo-ingest-url" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.ingest.url" /></label>
-                        <input type="url" id="vo-ingest-url" name="sourceUrl" placeholder="https://example.com/video.mp4" required aria-describedby="vo-ingest-url-hint" class="form-control">
+                        <input type="url" id="vo-ingest-url" name="sourceUrl" value="{draftIngest.sourceUrl}" placeholder="https://example.com/video.mp4" required aria-describedby="vo-ingest-url-hint" class="form-control">
                         <div id="vo-ingest-url-hint" class="form-text"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.ingest.urlHint" /></div>
                     </div>
                     <div>
                         <label for="vo-ingest-title" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.form.title" /></label>
-                        <input type="text" id="vo-ingest-title" name="title" class="form-control">
+                        <input type="text" id="vo-ingest-title" name="title" value="{draftIngest.title}" class="form-control">
                     </div>
                     <div>
                         <label for="vo-ingest-tags" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.form.tags" /></label>
-                        <input type="text" id="vo-ingest-tags" name="tags" list="vo-all-tags" class="form-control">
+                        <input type="text" id="vo-ingest-tags" name="tags" value="{draftIngest.tags}" list="vo-all-tags" class="form-control">
                     </div>
                     <div>
                         <label for="vo-ingest-metadata" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.form.metadata" /></label>
-                        <textarea id="vo-ingest-metadata" name="metadata" rows="3" placeholder="campaign: summer-2026&#10;category: hero-video" class="form-control"></textarea>
+                        <textarea id="vo-ingest-metadata" name="metadata" rows="3" placeholder="campaign: summer-2026&#10;category: hero-video" class="form-control">{draftIngest.metadata}</textarea>
                         <div class="form-text"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.form.metadataHelp" /></div>
                     </div>
                     <div>
