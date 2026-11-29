@@ -2,7 +2,7 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [2.3.1] - 2026-11-29
 
 ### Upgrade
 - The backend icons (module, content elements) now carry explicit colors (violet `#8347EA`); browsers cache backend icons in `localStorage` (`t3-icon_videooptimizer-*`), so editors see the old black icons until they clear the site data or log in from a fresh profile ([#30](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/30)).
@@ -33,7 +33,7 @@ All notable changes to this package. Format: [Keep a Changelog](https://keepacha
 - Idle native players no longer show the browser's loading spinner over the poster and load no MP4 data before playback; a position set before the first play is kept ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
 
 ### Known issues
-- Form state (e.g. the library create form) is lost after a validation error; raw status wording "Custom poster: ready" not reproduced ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33), follow-up for the form state).
+- Form input is lost after a validation error in the backend module ([#34](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/34)).
 
 ## [2.3.0] - 2026-11-29
 
