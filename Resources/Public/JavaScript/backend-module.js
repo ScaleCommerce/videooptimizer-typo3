@@ -6,7 +6,7 @@
  */
 import Modal from '@typo3/backend/modal.js';
 import { SeverityEnum } from '@typo3/backend/enum/severity.js';
-import { refreshList } from '@scalecommerce/videooptimizer/upload-core.js';
+import { confirmButtons, confirmDialog, refreshList } from '@scalecommerce/videooptimizer/upload-core.js';
 
 document.addEventListener('submit', (event) => {
     const form = event.target;
@@ -15,16 +15,16 @@ document.addEventListener('submit', (event) => {
     }
     event.preventDefault();
 
-    const forced = form.dataset.voConfirmForce && form.querySelector('input[name="force"]:checked') !== null;
-    const modal = Modal.confirm(form.dataset.voConfirmTitle ?? '', forced ? form.dataset.voConfirmForce : form.dataset.voConfirm, SeverityEnum.warning);
-    modal.addEventListener('confirm.button.cancel', () => {
-        modal.hideModal();
-    });
-    modal.addEventListener('confirm.button.ok', () => {
-        modal.hideModal();
-        // form.submit() does not re-trigger the submit event, so there is no confirm loop.
-        form.submit();
-    });
+    const dialog = confirmDialog(form);
+    const modal = Modal.confirm(
+        dialog.title,
+        dialog.content,
+        dialog.danger ? SeverityEnum.error : SeverityEnum.warning,
+        confirmButtons(dialog, () => modal, () => {
+            // form.submit() does not re-trigger the submit event, so there is no confirm loop.
+            form.submit();
+        })
+    );
 });
 
 const refreshRoot = document.querySelector('[data-vo-auto-refresh]');

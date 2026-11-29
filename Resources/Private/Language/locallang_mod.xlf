@@ -154,8 +154,14 @@
             <trans-unit id="videos.processingNote">
                 <source>(encoding in progress – page refreshes every 10 s while idle)</source>
             </trans-unit>
-            <trans-unit id="videos.summary">
-                <source>%1$d video(s) · codec %2$s · resolutions %3$s</source>
+            <trans-unit id="videos.summary.count">
+                <source>%d video(s)</source>
+            </trans-unit>
+            <trans-unit id="videos.summary.codec">
+                <source>codec %s</source>
+            </trans-unit>
+            <trans-unit id="videos.summary.resolutions">
+                <source>resolutions %s</source>
             </trans-unit>
             <trans-unit id="videos.summary.managed">
                 <source>media managed (uploads + remote ingest available)</source>
@@ -370,6 +376,15 @@
             <trans-unit id="flash.library.created">
                 <source>Library "%1$s" created (%2$s…).</source>
             </trans-unit>
+            <trans-unit id="flash.library.createUnknown">
+                <source>Creating "%s" did not get an answer in time. The library may still have been created: check the list before trying again.</source>
+            </trans-unit>
+            <trans-unit id="list.error.tokenMissing">
+                <source>No API token is configured. Enter it under System > Settings > Extension Configuration > videooptimizer (or set the environment variable VO_API_TOKEN).</source>
+            </trans-unit>
+            <trans-unit id="list.error.tokenRejected">
+                <source>The VideoOptimizer API rejected the token. Check it under System > Settings > Extension Configuration > videooptimizer (or the environment variable VO_API_TOKEN).</source>
+            </trans-unit>
             <trans-unit id="flash.library.updated">
                 <source>Library "%s" updated.</source>
             </trans-unit>
@@ -513,6 +528,33 @@
             </trans-unit>
             <trans-unit id="flash.subtitleLanguage.deleted">
                 <source>Subtitle language %s deleted.</source>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.title">
+                <source>Add a subtitle language</source>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.code">
+                <source>Language code (BCP 47) *</source>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.label">
+                <source>Label (optional)</source>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.submit">
+                <source>Add language</source>
+            </trans-unit>
+            <trans-unit id="subtitles.languages.add.help">
+                <source>Examples: de, en-GB, pt-BR. Without a label the platform uses the language name.</source>
+            </trans-unit>
+            <trans-unit id="flash.subtitleLanguage.created">
+                <source>Subtitle language %s added.</source>
+            </trans-unit>
+            <trans-unit id="flash.subtitleLanguage.codeRequired">
+                <source>Please enter a language code.</source>
+            </trans-unit>
+            <trans-unit id="flash.subtitleLanguage.invalidCode">
+                <source>Invalid language code. Use a BCP 47 tag such as de or en-GB.</source>
+            </trans-unit>
+            <trans-unit id="flash.subtitleLanguage.exists">
+                <source>The subtitle language %s already exists.</source>
             </trans-unit>
             <trans-unit id="flash.subtitleLanguage.inUse">
                 <source>The subtitle language %s is still used by videos. Delete those subtitles first.</source>

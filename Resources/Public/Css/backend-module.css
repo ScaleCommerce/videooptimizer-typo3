@@ -18,6 +18,6 @@
 
 .vo-details > summary {
     cursor: pointer;
-    color: var(--bs-secondary-color);
+    color: var(--typo3-text-color-variant, var(--bs-body-color));
     user-select: none;
 }

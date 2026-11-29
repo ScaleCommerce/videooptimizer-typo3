@@ -123,12 +123,44 @@ function attachHlsJs(Hls, video, hls, deferLoad, play, useMp4) {
     });
     video.__voHls = player;
     if (deferred) {
+        // The media stays detached until the visitor starts playback: an attached MediaSource without
+        // data makes browsers draw their loading spinner over the poster of an idle player. The MP4
+        // fallback of the server markup must not load either (data nobody asked for, thrown away on
+        // the first play): preload=none plus load() aborts the request the markup already started, but
+        // the <source> stays so the native controls can still start playback (a video without any
+        // source ignores the play button). A position set on the element meanwhile (chapter click,
+        // scrubbing) is kept by the browser as default start position.
+        video.preload = 'none';
+        video.load?.();
         video.addEventListener(
             'play',
             () => {
-                if (video.__voHls === player) {
-                    player.startLoad();
+                if (video.__voHls !== player) {
+                    return;
                 }
+                const at = Number(video.currentTime) || 0;
+                // hls.js takes over; the MP4 source would only be a fallback for the failure path (useMp4()).
+                video.querySelectorAll?.('source').forEach((node) => node.remove());
+                // Attaching the media interrupts the play() that got us here; resume it.
+                player.on(Hls.Events.MEDIA_ATTACHED, () => {
+                    if (video.__voHls === player && video.paused) {
+                        video.play().catch(() => {});
+                    }
+                });
+                if (at > 0) {
+                    video.addEventListener(
+                        'loadedmetadata',
+                        () => {
+                            if (Math.abs(video.currentTime - at) > 1) {
+                                video.currentTime = at;
+                            }
+                        },
+                        { once: true }
+                    );
+                }
+                player.attachMedia(video);
+                // Start loading at the requested position instead of the beginning.
+                player.startLoad(at > 0 ? at : -1);
             },
             { once: true }
         );
@@ -150,7 +182,9 @@ function attachHlsJs(Hls, video, hls, deferLoad, play, useMp4) {
         }
     });
     player.loadSource(hls);
-    player.attachMedia(video);
+    if (!deferred) {
+        player.attachMedia(video);
+    }
 }
 
 export function destroyVideoSource(video) {

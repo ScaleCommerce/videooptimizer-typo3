@@ -10,8 +10,6 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class VideoHeroController extends AbstractVideoController
 {
-    private const DEFAULT_EYEBROW = 'VideoOptimizer';
-
     /** Allowed values per option; the first entry is NOT necessarily the default, see heroOptions(). */
     private const CTA_MODES = ['newtab', 'lightbox', 'link', 'none'];
     private const OVERLAYS = ['none', 'light', 'medium', 'strong'];
@@ -67,9 +65,9 @@ class VideoHeroController extends AbstractVideoController
      * Hero options of the current record. Every value is validated against its allow-list, unknown or
      * missing values fall back to the default (= the look before these options existed).
      *
-     * @return array{eyebrow: string, subtitle: string, ctaLabel: string, ctaMode: string, ctaLink: string, overlay: string, height: string, align: string}
+     * @return array{title: string, eyebrow: string, subtitle: string, ctaLabel: string, ctaMode: string, ctaLink: string, overlay: string, height: string, align: string}
      */
-    private function heroOptions(): array
+    protected function heroOptions(): array
     {
         $row = $this->currentRecord();
         $text = static fn (string $key, int $max): string => mb_substr(trim(strip_tags((string)($row[$key] ?? ''))), 0, $max);
@@ -83,10 +81,10 @@ class VideoHeroController extends AbstractVideoController
             $mode = 'none';
         }
 
-        $eyebrow = $text('vo_hero_eyebrow', 80);
-
         return [
-            'eyebrow' => $eyebrow !== '' ? $eyebrow : self::DEFAULT_EYEBROW,
+            // The element's own header wins over the API title (which is often a file name); header layout "Hidden" (100) keeps the video title.
+            'title' => ((int)($row['header_layout'] ?? 0)) === 100 ? '' : $text('header', 200),
+            'eyebrow' => $text('vo_hero_eyebrow', 80),
             'subtitle' => $text('vo_hero_subtitle', 300),
             'ctaLabel' => $text('vo_hero_cta_label', 50),
             'ctaMode' => $mode,

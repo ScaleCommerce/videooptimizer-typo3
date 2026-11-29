@@ -21,6 +21,64 @@ export const format = (text, ...args) => {
   });
 };
 
+/**
+ * What a confirmation dialog for a form shows: the text, the label of the confirming button (the form's
+ * own submit label instead of a bare "OK") and whether the action is destructive (red button, error
+ * severity) or only needs attention (warning).
+ */
+export function confirmDialog(form, cancelLabel = backendCancelLabel()) {
+  const submit = form.querySelector('button[type="submit"]');
+  const forced = Boolean(form.dataset.voConfirmForce) && form.querySelector('input[name="force"]:checked') !== null;
+  const danger = submit?.classList.contains('btn-danger') ?? false;
+  return {
+    title: form.dataset.voConfirmTitle ?? '',
+    content: forced ? form.dataset.voConfirmForce : form.dataset.voConfirm,
+    confirmLabel: (submit?.textContent ?? '').replace(/\s+/g, ' ').trim() || 'OK',
+    cancelLabel,
+    danger,
+  };
+}
+
+/**
+ * TYPO3's own "Cancel" label: the module runs in an iframe, the labels live in the top frame.
+ */
+export function backendCancelLabel(win = globalThis) {
+  const read = (frame) => {
+    try {
+      return (typeof frame === 'function' ? frame() : frame)?.TYPO3?.lang?.['button.cancel'];
+    } catch (e) {
+      return undefined; // cross-origin top frame
+    }
+  };
+  return read(win) || read(() => win.top) || 'Cancel';
+}
+
+/**
+ * Buttons of a confirmation modal. A destructive action gets the red button and the focus on "Cancel",
+ * so Enter does not delete. `getModal` returns the modal (it exists only after the buttons were built).
+ */
+export function confirmButtons(dialog, getModal, onConfirm) {
+  return [
+    {
+      text: dialog.cancelLabel,
+      btnClass: 'btn-default',
+      name: 'cancel',
+      active: dialog.danger,
+      trigger: () => getModal().hideModal(),
+    },
+    {
+      text: dialog.confirmLabel,
+      btnClass: dialog.danger ? 'btn-danger' : 'btn-warning',
+      name: 'confirm',
+      active: !dialog.danger,
+      trigger: () => {
+        getModal().hideModal();
+        onConfirm();
+      },
+    },
+  ];
+}
+
 export const formatBytes = (bytes) => {
   if (bytes < 1024 * 1024) {
     return `${Math.max(1, Math.round(bytes / 1024))} KB`;

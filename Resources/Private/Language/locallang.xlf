@@ -256,6 +256,21 @@
             <trans-unit id="vo_mini_player.description">
                 <source>Direct presentation only: after the visitor started playback and the player scrolls out of view, it is pinned to the bottom right (from 600 px viewport width) until it is closed or scrolled back into view.</source>
             </trans-unit>
+            <trans-unit id="extconf.apiToken">
+                <source>API token: VideoOptimizer API token (server-side only). Leave empty to use the environment variable VO_API_TOKEN.</source>
+            </trans-unit>
+            <trans-unit id="extconf.cacheTtl">
+                <source>Cache TTL (seconds): Soft TTL for cached API responses. Stale copies are still served for up to 24 h when the API is unreachable. The environment variable VO_CACHE_TTL takes precedence when set.</source>
+            </trans-unit>
+            <trans-unit id="extconf.demoVideoUuid">
+                <source>Demo video UUID: Fallback video used when a content element has none selected. Leave empty to use the environment variable VO_DEMO_VIDEO_UUID.</source>
+            </trans-unit>
+            <trans-unit id="extconf.webhookSecret">
+                <source>Webhook signing secret: Signing secret of the VideoOptimizer webhook. Create the webhook in the VideoOptimizer app under Organization > Webhooks with the URL https://&lt;your-site&gt;/videooptimizer/webhook and paste its secret here (or set the environment variable VO_WEBHOOK_SECRET). Empty = receiver disabled (503).</source>
+            </trans-unit>
+            <trans-unit id="extconf.storageOrigin">
+                <source>Storage origin: Origin of the object storage behind the presigned upload URLs (browser uploads PUT there; allowed in the backend CSP). Only change it for a self-hosted platform. Default https://object-storage.scale.sc</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

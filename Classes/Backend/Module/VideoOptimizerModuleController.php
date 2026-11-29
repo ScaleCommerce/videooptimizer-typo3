@@ -18,6 +18,8 @@ use Psr\Http\Message\UploadedFileInterface;
 use ScaleCommerce\VideoOptimizer\Api\ApiErrorException;
 use ScaleCommerce\VideoOptimizer\Api\EncodingOptions;
 use ScaleCommerce\VideoOptimizer\Api\VideoOptimizerClient;
+use ScaleCommerce\VideoOptimizer\Api\InvalidArgumentException;
+use ScaleCommerce\VideoOptimizer\Api\OutcomeUnknownException;
 use ScaleCommerce\VideoOptimizer\Api\VideoOptimizerException;
 use TYPO3\CMS\Backend\Routing\UriBuilder as BackendUriBuilder;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
@@ -74,22 +76,31 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $savings = [];
         $encodings = ['codecs' => [], 'resolutions' => []];
         $errorMessage = '';
-        try {
-            $libraries = $this->client->listLibraries();
-        } catch (VideoOptimizerException $exception) {
-            $errorMessage = $exception->getMessage();
+        $tokenProblem = false;
+        if (!$this->client->hasToken()) {
+            $tokenProblem = true;
+            $errorMessage = $this->label('list.error.tokenMissing');
+        } else {
+            try {
+                $libraries = $this->client->listLibraries();
+            } catch (VideoOptimizerException $exception) {
+                $tokenProblem = self::isTokenRejection($exception);
+                $errorMessage = $tokenProblem ? $this->label('list.error.tokenRejected') : $exception->getMessage();
+            }
         }
 
-        try {
-            $savings = $this->client->getSavings();
-        } catch (VideoOptimizerException) {
-            $savings = [];
-        }
+        if (!$tokenProblem) {
+            try {
+                $savings = $this->client->getSavings();
+            } catch (VideoOptimizerException) {
+                $savings = [];
+            }
 
-        try {
-            $encodings = $this->client->listEncodings();
-        } catch (VideoOptimizerException) {
-            $encodings = ['codecs' => [], 'resolutions' => []];
+            try {
+                $encodings = $this->client->listEncodings();
+            } catch (VideoOptimizerException) {
+                $encodings = ['codecs' => [], 'resolutions' => []];
+            }
         }
         $encodingChoices = [
             'codecs' => $this->encodingChoices($encodings['codecs']),
@@ -132,6 +143,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('savings', $savings);
         $view->assign('encodings', $encodingChoices);
         $view->assign('errorMessage', $errorMessage);
+        $view->assign('tokenProblem', $tokenProblem);
         $view->assign('createUrl', $this->moduleUrl('create'));
         $view->assign('createToken', $this->formToken('create'));
 
@@ -179,6 +191,8 @@ final class VideoOptimizerModuleController extends ActionController implements L
             $library = $this->client->createLibrary($payload);
             $id = substr((string)($library['id'] ?? ''), 0, 8);
             $this->flash('flash.library.created', ContextualFeedbackSeverity::OK, [$name, $id]);
+        } catch (OutcomeUnknownException) {
+            $this->flash('flash.library.createUnknown', ContextualFeedbackSeverity::WARNING, [$name]);
         } catch (VideoOptimizerException $exception) {
             $this->flashText($exception->getMessage(), ContextualFeedbackSeverity::ERROR);
         }
@@ -346,6 +360,16 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('library', $library);
         $view->assign('libraryId', $libraryId);
         $view->assign('videoRows', $this->formatVideoRows($videos, $libraryId));
+        $codec = trim((string)($library['codec'] ?? ''));
+        $resolutions = trim(implode(', ', array_filter(array_map('trim', explode(',', (string)($library['resolutions'] ?? ''))))));
+        $summary = [$this->label('videos.summary.count', [$tagFilter === '' && isset($library['video_count']) ? (int)$library['video_count'] : count($videos)])];
+        if ($codec !== '') {
+            $summary[] = $this->label('videos.summary.codec', [$codec]);
+        }
+        if ($resolutions !== '') {
+            $summary[] = $this->label('videos.summary.resolutions', [$resolutions]);
+        }
+        $view->assign('summary', implode(' · ', $summary));
         $view->assign('count', $tagFilter === '' && isset($library['video_count']) ? (int)$library['video_count'] : count($videos));
         $view->assign('loaded', count($videos));
         $view->assign('pages', $loadedPages);
@@ -665,7 +689,9 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('libraryId', $libraryId);
         $view->assign('videoUuid', $videoUuid);
         $view->assign('videoTitle', $videoTitle);
-        $view->assign('currentThumbnail', MediaUrl::safe($video['poster_url'] ?? '') ?: MediaUrl::safe($video['thumbnail_url'] ?? ''));
+        // Cache buster: the CDN serves the poster with max-age, so after "set as thumbnail" the browser would show the old frame.
+        $current = MediaUrl::safe($video['poster_url'] ?? '') ?: MediaUrl::safe($video['thumbnail_url'] ?? '');
+        $view->assign('currentThumbnail', self::cacheBusted($current));
         $view->assign('thumbnails', array_map(
             static fn(array $t): array => ['index' => (int)($t['index'] ?? 0), 'url' => MediaUrl::safe($t['url'] ?? '')],
             array_filter($thumbnails, 'is_array'),
@@ -774,6 +800,8 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('uploadSubtitleToken', $this->formToken('uploadSubtitle', $videoUuid));
         $view->assign('deleteSubtitleToken', $this->formToken('deleteSubtitle', $videoUuid));
         $view->assign('deleteLanguageUrl', $this->moduleUrl('deleteSubtitleLanguage', ['libraryId' => $libraryId, 'videoUuid' => $videoUuid]));
+        $view->assign('createLanguageUrl', $this->moduleUrl('createSubtitleLanguage', ['libraryId' => $libraryId, 'videoUuid' => $videoUuid]));
+        $view->assign('createLanguageToken', $this->formToken('createSubtitleLanguage', $videoUuid));
         $view->assign('deleteLanguageToken', $this->formToken('deleteSubtitleLanguage', $videoUuid));
 
         $this->addBackButton($view, $this->moduleUrl('videos', ['libraryId' => $libraryId]), 'nav.backToVideos');
@@ -902,6 +930,51 @@ final class VideoOptimizerModuleController extends ActionController implements L
     }
 
     /**
+     * Add a subtitle language to the organization (the languages uploads can choose from).
+     */
+    public function createSubtitleLanguageAction(
+        string $libraryId = '',
+        string $videoUuid = '',
+        string $formToken = '',
+        string $code = '',
+        string $label = '',
+    ): ResponseInterface {
+        $redirectArguments = ['libraryId' => $libraryId, 'videoUuid' => $videoUuid];
+        if (($denied = $this->guardMutation('manage', 'subtitles', $redirectArguments)) !== null) {
+            return $denied;
+        }
+        if (!$this->validateFormToken($formToken, 'createSubtitleLanguage', $videoUuid)) {
+            $this->flash('flash.invalidToken', ContextualFeedbackSeverity::ERROR);
+
+            return $this->redirect('subtitles', null, null, $redirectArguments);
+        }
+
+        $code = trim($code);
+        if ($code === '') {
+            $this->flash('flash.subtitleLanguage.codeRequired', ContextualFeedbackSeverity::ERROR);
+
+            return $this->redirect('subtitles', null, null, $redirectArguments);
+        }
+
+        try {
+            $this->client->createSubtitleLanguage($code, $label);
+            $this->flash('flash.subtitleLanguage.created', ContextualFeedbackSeverity::OK, [$code]);
+        } catch (InvalidArgumentException) {
+            $this->flash('flash.subtitleLanguage.invalidCode', ContextualFeedbackSeverity::ERROR);
+        } catch (ApiErrorException $exception) {
+            if ($exception->getHttpStatus() === 409) {
+                $this->flash('flash.subtitleLanguage.exists', ContextualFeedbackSeverity::WARNING, [$code]);
+            } else {
+                $this->flashText($exception->getMessage(), ContextualFeedbackSeverity::ERROR);
+            }
+        } catch (VideoOptimizerException $exception) {
+            $this->flashText($exception->getMessage(), ContextualFeedbackSeverity::ERROR);
+        }
+
+        return $this->redirect('subtitles', null, null, $redirectArguments);
+    }
+
+    /**
      * Remove a subtitle language of the organization (refused by the API while videos still use it).
      */
     public function deleteSubtitleLanguageAction(
@@ -950,6 +1023,26 @@ final class VideoOptimizerModuleController extends ActionController implements L
     // ------------------------------------------------------------------
     // Module frame + translation helpers
     // ------------------------------------------------------------------
+
+    /**
+     * The API refused the token (401; a 403 can also be a plan limit and keeps the API message): the generic English API message does not tell the editor what to do.
+     */
+    public static function isTokenRejection(\Throwable $exception): bool
+    {
+        return $exception instanceof ApiErrorException && $exception->getHttpStatus() === 401;
+    }
+
+    /**
+     * Append a time-based query parameter so the browser re-fetches an image the CDN serves with max-age.
+     */
+    public static function cacheBusted(string $url, ?int $time = null): string
+    {
+        if ($url === '') {
+            return '';
+        }
+
+        return $url . (str_contains($url, '?') ? '&' : '?') . 'vo=' . ($time ?? time());
+    }
 
     private function createView(): ModuleTemplate
     {

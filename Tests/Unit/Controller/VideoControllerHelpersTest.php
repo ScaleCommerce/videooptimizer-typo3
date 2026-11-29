@@ -199,6 +199,49 @@ final class VideoControllerHelpersTest extends TestCase
         );
     }
 
+    /**
+     * @param array<string, mixed> $record
+     * @return array<string, string>
+     */
+    private function heroOptions(array $record): array
+    {
+        $hero = new class ((new \ReflectionClass(VideoOptimizerClient::class))->newInstanceWithoutConstructor(), $record) extends \ScaleCommerce\VideoOptimizer\Controller\VideoHeroController {
+            /** @param array<string, mixed> $record */
+            public function __construct(VideoOptimizerClient $client, private array $record)
+            {
+                parent::__construct($client);
+            }
+
+            protected function currentRecord(): array
+            {
+                return $this->record;
+            }
+
+            /** @return array<string, string> */
+            public function options(): array
+            {
+                return $this->heroOptions();
+            }
+        };
+
+        return $hero->options();
+    }
+
+    #[Test]
+    public function theHeroTitleIsTheElementHeaderAndThereIsNoDefaultEyebrow(): void
+    {
+        $options = $this->heroOptions(['header' => ' <b>Our film</b> ']);
+        self::assertSame('Our film', $options['title']);
+        self::assertSame('', $options['eyebrow']);
+
+        self::assertSame('', $this->heroOptions(['header' => 'Our film', 'header_layout' => 100])['title'], 'header layout "Hidden" keeps the video title');
+        self::assertSame('Our film', $this->heroOptions(['header' => 'Our film', 'header_layout' => 0])['title']);
+
+        $fallback = $this->heroOptions([]);
+        self::assertSame('', $fallback['title'], 'an empty header falls back to the video title in the template');
+        self::assertSame('Teaser', $this->heroOptions(['vo_hero_eyebrow' => 'Teaser'])['eyebrow']);
+    }
+
     #[Test]
     public function lightboxPlaysWithSoundAfterTheClick(): void
     {

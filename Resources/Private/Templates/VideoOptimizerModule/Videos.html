@@ -15,7 +15,7 @@
             </f:if>
         </h1>
         <p class="text-body-secondary">
-            <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.summary" arguments="{0: count, 1: library.codec, 2: library.resolutions}" />
+            {summary}
             <f:if condition="{library.media_managed}">
                 <f:then>&middot; <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.summary.managed" /></f:then>
                 <f:else>&middot; <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.summary.deliveryOnly" /></f:else>
@@ -93,7 +93,7 @@
                             <td colspan="6">
                                 <details class="vo-details">
                                     <summary><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.row.manage" /></summary>
-                                    <div class="card card-body bg-body-tertiary mt-2 vstack gap-3">
+                                    <div class="card card-body mt-2 vstack gap-3">
                                         <form action="{video.renameUrl}" method="post" class="row g-2 align-items-end">
                                             <input type="hidden" name="libraryId" value="{libraryId}">
                                             <input type="hidden" name="videoUuid" value="{video.uuid}">
@@ -176,7 +176,7 @@
         <div class="row g-4 mt-2">
             <div class="col-lg-6">
                 <h2 class="h4"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.upload.title" /></h2>
-                <form action="{uploadUrl}" method="post" enctype="multipart/form-data" class="card card-body bg-body-tertiary vstack gap-3" data-vo-upload="{uploadConfig}">
+                <form action="{uploadUrl}" method="post" enctype="multipart/form-data" class="card card-body vstack gap-3" data-vo-upload="{uploadConfig}">
                     <input type="hidden" name="libraryId" value="{libraryId}">
                     <input type="hidden" name="formToken" value="{uploadToken}">
                     <div>
@@ -203,7 +203,7 @@
             </div>
             <div class="col-lg-6">
                 <h2 class="h4"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.ingest.title" /></h2>
-                <form action="{ingestUrl}" method="post" class="card card-body bg-body-tertiary vstack gap-3">
+                <form action="{ingestUrl}" method="post" class="card card-body vstack gap-3">
                     <input type="hidden" name="libraryId" value="{libraryId}">
                     <input type="hidden" name="formToken" value="{ingestToken}">
                     <div>

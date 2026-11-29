@@ -2,6 +2,39 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
+## [2.3.1] - 2026-11-29
+
+### Upgrade
+- The backend icons (module, content elements) now carry explicit colors (violet `#8347EA`); browsers cache backend icons in `localStorage` (`t3-icon_videooptimizer-*`), so editors see the old black icons until they clear the site data or log in from a fresh profile ([#30](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/30)).
+- Video Hero: existing heroes show their header as headline (header layout "Hidden" keeps the video title) and the eyebrow has no default text any more; elements that relied on the "VideoOptimizer" eyebrow must set one ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+- Idle native players (`deferLoad`) set `preload="none"` and attach hls.js only on the first play (starting at the position set before, e.g. by a chapter click); scripts that read `video.__voHls.media` before playback find it unset ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+- Processing placeholders (`Partials/Card.html`, `Partials/Processing.html`) no longer render a poster image; overridden partials keep working ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+- Extension configuration: category `basic` with labels from the language files (`LLL:` keys `extconf.*`, TYPO3 14 shows them in English); the setting names are unchanged ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+- New module action `createSubtitleLanguage` (Modules.php); the `manage` permission covers it ([#32](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/32)).
+
+### Added
+- Module: add a subtitle language (code + label) on the subtitles page, so subtitles can be uploaded in an organization without languages ([#32](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/32)).
+- Module: translated hint where to enter the token when it is missing or rejected (401) ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+
+### Changed
+- Module: content elements and the module use explicit violet icons; the module icon is the VO tile ([#30](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/30)).
+- Module: confirm dialogs name the action instead of "OK" and use the danger color for deletes ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+- Hero: the element header is the headline (header layout "Hidden" keeps the video title); no default eyebrow ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+- Extension configuration labels come from the language files (TYPO3 14 renders them in English) ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+
+### Fixed
+- Module: forms, summaries and the thumbnail page are readable in the dark color scheme ([#30](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/30)).
+- Module: creating a library waits up to 45 s; after a timeout or a 502/503/504 the cached lists are flushed and a warning asks to check the list before retrying, instead of a network error that led to duplicates ([#31](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/31)).
+- Grid/list cards and the hero placeholder of a processing video no longer render a broken image ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+- Module: the current thumbnail is re-fetched after "set as thumbnail" (cache buster) ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+- Module: the upload form is cleared after a browser upload (no double upload) ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+- Module: no empty "resolutions" fragment in the video summary; German terms "Kodierung"/"Kodierqualität" used consistently ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+- Library tiles show the full name as tooltip ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+- Idle native players no longer show the browser's loading spinner over the poster and load no MP4 data before playback; a position set before the first play is kept ([#33](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/33)).
+
+### Known issues
+- Form input is lost after a validation error in the backend module ([#34](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/34)).
+
 ## [2.3.0] - 2026-11-29
 
 ### Upgrade

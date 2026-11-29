@@ -334,6 +334,26 @@
                 <source>Direct presentation only: after the visitor started playback and the player scrolls out of view, it is pinned to the bottom right (from 600 px viewport width) until it is closed or scrolled back into view.</source>
                 <target>Nur bei direkter Darstellung: Hat der Besucher die Wiedergabe gestartet und scrollt der Player aus dem Bild, wird er unten rechts angeheftet (ab 600 px Fensterbreite), bis er geschlossen oder wieder ins Bild gescrollt wird.</target>
             </trans-unit>
+            <trans-unit id="extconf.apiToken">
+                <source>API token: VideoOptimizer API token (server-side only). Leave empty to use the environment variable VO_API_TOKEN.</source>
+                <target>API-Token: VideoOptimizer-API-Token (nur serverseitig). Leer lassen, um die Umgebungsvariable VO_API_TOKEN zu verwenden.</target>
+            </trans-unit>
+            <trans-unit id="extconf.cacheTtl">
+                <source>Cache TTL (seconds): Soft TTL for cached API responses. Stale copies are still served for up to 24 h when the API is unreachable. The environment variable VO_CACHE_TTL takes precedence when set.</source>
+                <target>Cache-TTL (Sekunden): Weiche TTL für zwischengespeicherte API-Antworten. Bei nicht erreichbarer API werden veraltete Kopien bis zu 24 Stunden weiter ausgeliefert. Die Umgebungsvariable VO_CACHE_TTL hat Vorrang, wenn sie gesetzt ist.</target>
+            </trans-unit>
+            <trans-unit id="extconf.demoVideoUuid">
+                <source>Demo video UUID: Fallback video used when a content element has none selected. Leave empty to use the environment variable VO_DEMO_VIDEO_UUID.</source>
+                <target>Demo-Video-UUID: Ersatzvideo, wenn ein Inhaltselement keines ausgewählt hat. Leer lassen, um die Umgebungsvariable VO_DEMO_VIDEO_UUID zu verwenden.</target>
+            </trans-unit>
+            <trans-unit id="extconf.webhookSecret">
+                <source>Webhook signing secret: Signing secret of the VideoOptimizer webhook. Create the webhook in the VideoOptimizer app under Organization > Webhooks with the URL https://&lt;your-site&gt;/videooptimizer/webhook and paste its secret here (or set the environment variable VO_WEBHOOK_SECRET). Empty = receiver disabled (503).</source>
+                <target>Webhook-Signaturgeheimnis: Signaturgeheimnis des VideoOptimizer-Webhooks. Legen Sie den Webhook in der VideoOptimizer-App unter Organisation > Webhooks mit der URL https://&lt;Ihre-Website&gt;/videooptimizer/webhook an und tragen Sie dessen Geheimnis hier ein (oder setzen Sie die Umgebungsvariable VO_WEBHOOK_SECRET). Leer = Empfänger deaktiviert (503).</target>
+            </trans-unit>
+            <trans-unit id="extconf.storageOrigin">
+                <source>Storage origin: Origin of the object storage behind the presigned upload URLs (browser uploads PUT there; allowed in the backend CSP). Only change it for a self-hosted platform. Default https://object-storage.scale.sc</source>
+                <target>Storage-Origin: Origin des Object Storage hinter den vorsignierten Upload-URLs (der Browser lädt per PUT dorthin hoch; im Backend-CSP erlaubt). Nur bei einer selbst betriebenen Plattform ändern. Standard: https://object-storage.scale.sc</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

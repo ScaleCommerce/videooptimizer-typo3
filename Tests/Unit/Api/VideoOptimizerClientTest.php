@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace ScaleCommerce\VideoOptimizer\Tests\Unit\Api;
 
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ScaleCommerce\VideoOptimizer\Api\ApiErrorException;
+use ScaleCommerce\VideoOptimizer\Api\OutcomeUnknownException;
 use ScaleCommerce\VideoOptimizer\Api\VideoOptimizerClient;
 use ScaleCommerce\VideoOptimizer\Tests\Unit\Support\BuildsClient;
 
@@ -624,5 +627,85 @@ final class VideoOptimizerClientTest extends TestCase
 
         self::assertSame([['pages', ['vo_video_' . self::UUID, 'vo_lists']]], $this->store->pageFlushed);
         self::assertContains('vo_library_0a1b2c3d-1111-4222-8333-444455556666', $this->store->flushed);
+    }
+
+    #[Test]
+    public function creatingALibraryUsesALongerTimeout(): void
+    {
+        $client = $this->client([self::json(['data' => ['id' => self::UUID, 'name' => 'L']], 201)]);
+
+        $client->createLibrary(['name' => 'L']);
+
+        self::assertSame(45, $this->history[0]['options']['timeout']);
+    }
+
+    #[Test]
+    public function aTimeoutWhileCreatingALibraryFlushesTheCachedListsAndReportsAnUnknownOutcome(): void
+    {
+        $client = $this->client([new ConnectException('cURL error 28: timed out', new Request('POST', '/libraries'))]);
+
+        try {
+            $client->createLibrary(['name' => 'L']);
+            self::fail('Expected OutcomeUnknownException');
+        } catch (OutcomeUnknownException) {
+            self::assertContains('vo_lists', $this->store->flushed);
+            self::assertContains('vo_libraries', $this->store->flushed);
+            self::assertCount(1, $this->history, 'a create call must not be retried');
+        }
+    }
+
+    #[Test]
+    public function aGatewayErrorWhileCreatingALibraryAlsoHasAnUnknownOutcome(): void
+    {
+        $client = $this->client([new Response(504, [], 'Gateway Timeout')]);
+
+        try {
+            $client->createLibrary(['name' => 'L']);
+            self::fail('Expected OutcomeUnknownException');
+        } catch (OutcomeUnknownException) {
+            self::assertContains('vo_libraries', $this->store->flushed);
+        }
+    }
+
+    #[Test]
+    public function aValidationErrorWhileCreatingALibraryStaysAnApiError(): void
+    {
+        $client = $this->client([self::json(['error' => ['message' => 'name taken']], 409)]);
+
+        $this->expectException(ApiErrorException::class);
+        $client->createLibrary(['name' => 'L']);
+    }
+
+    #[Test]
+    public function createsASubtitleLanguageWithCodeAndTrimmedLabel(): void
+    {
+        $client = $this->client([self::json(['data' => ['code' => 'pt-BR', 'label' => 'Português']], 201)]);
+
+        $client->createSubtitleLanguage(' pt-BR ', str_repeat('ä', 70));
+
+        $request = $this->history[0]['request'];
+        self::assertSame('POST', $request->getMethod());
+        self::assertStringEndsWith('/subtitle-languages', (string)$request->getUri());
+        $payload = json_decode((string)$request->getBody(), true);
+        self::assertSame('pt-BR', $payload['code']);
+        self::assertSame(60, mb_strlen($payload['label']));
+        self::assertContains('vo_sublangs', $this->store->flushed);
+    }
+
+    #[Test]
+    public function createsASubtitleLanguageWithoutLabel(): void
+    {
+        $client = $this->client([self::json(['data' => ['code' => 'de']], 201)]);
+
+        $client->createSubtitleLanguage('de');
+
+        self::assertSame(['code' => 'de'], json_decode((string)$this->history[0]['request']->getBody(), true));
+    }
+
+    #[Test]
+    public function rejectsInvalidSubtitleLanguageCodesOnCreate(): void
+    {
+        $this->expectException(\ScaleCommerce\VideoOptimizer\Api\InvalidArgumentException::class);
+        $this->client([])->createSubtitleLanguage('de DE');
     }
 }

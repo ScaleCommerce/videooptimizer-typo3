@@ -1,14 +1,14 @@
-# cat=api; type=string; label=API token: VideoOptimizer API token (server-side only). Leave empty to use the environment variable VO_API_TOKEN.
+# cat=basic; type=string; label=LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:extconf.apiToken
 apiToken =
 
-# cat=api; type=int+; label=Cache TTL (seconds): Soft TTL for cached API responses. Stale copies are still served for up to 24 h when the API is unreachable. The environment variable VO_CACHE_TTL takes precedence when set.
+# cat=basic; type=int+; label=LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:extconf.cacheTtl
 cacheTtl = 300
 
-# cat=api; type=string; label=Demo video UUID: Fallback video used when a content element has none selected. Leave empty to use the environment variable VO_DEMO_VIDEO_UUID.
+# cat=basic; type=string; label=LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:extconf.demoVideoUuid
 demoVideoUuid =
 
-# cat=api; type=string; label=Webhook signing secret: Signing secret of the VideoOptimizer webhook. Create the webhook in the VideoOptimizer app under Organization > Webhooks with the URL https://<your-site>/videooptimizer/webhook and paste its secret here (or set the environment variable VO_WEBHOOK_SECRET). Empty = receiver disabled (503).
+# cat=basic; type=string; label=LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:extconf.webhookSecret
 webhookSecret =
 
-# cat=api; type=string; label=Storage origin: Origin of the object storage behind the presigned upload URLs (browser uploads PUT there; allowed in the backend CSP). Only change it for a self-hosted platform. Default https://object-storage.scale.sc
+# cat=basic; type=string; label=LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:extconf.storageOrigin
 storageOrigin = https://object-storage.scale.sc

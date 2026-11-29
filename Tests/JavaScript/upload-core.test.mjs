@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  UploadAbort, createPosterWatcher, putBlob, format, refreshList, formatBytes, pollVideo, uploadParts, withParams,
+  UploadAbort, backendCancelLabel, confirmButtons, confirmDialog, createPosterWatcher, putBlob, format, refreshList, formatBytes, pollVideo, uploadParts, withParams,
 } from '../../Resources/Public/JavaScript/upload-core.js';
 
 const file = (size) => ({ size, slice: (start, end) => ({ size: Math.min(end, size) - start }) });
@@ -265,4 +265,59 @@ test('putBlob rejects with the HTTP status, which stops uploadParts from retryin
   } finally {
     delete globalThis.XMLHttpRequest;
   }
+});
+
+const formWith = ({ dataset = {}, submit = { cls: [], text: '' }, forceChecked = false } = {}) => ({
+  dataset,
+  querySelector: (selector) => {
+    if (selector === 'button[type="submit"]') {
+      return { textContent: submit.text, classList: { contains: (c) => submit.cls.includes(c) } };
+    }
+    if (selector === 'input[name="force"]:checked') {
+      return forceChecked ? {} : null;
+    }
+    return null;
+  },
+});
+
+test('confirmDialog names the button after the action and marks deletes as destructive', () => {
+  const dialog = confirmDialog(formWith({
+    dataset: { voConfirm: 'Delete it?', voConfirmTitle: 'Please confirm' },
+    submit: { cls: ['btn', 'btn-danger'], text: '\n   Delete library \n' },
+  }), 'Abbrechen');
+  assert.deepEqual(dialog, { title: 'Please confirm', content: 'Delete it?', confirmLabel: 'Delete library', cancelLabel: 'Abbrechen', danger: true });
+});
+
+test('confirmDialog uses the forced text for a forced reprocess and stays a warning', () => {
+  const dialog = confirmDialog(formWith({
+    dataset: { voConfirm: 'Reprocess?', voConfirmForce: 'Reprocess ALL?' },
+    submit: { cls: ['btn-warning'], text: 'Reprocess' },
+    forceChecked: true,
+  }));
+  assert.equal(dialog.content, 'Reprocess ALL?');
+  assert.equal(dialog.danger, false);
+  assert.equal(dialog.cancelLabel, 'Cancel');
+  assert.equal(confirmDialog(formWith({ dataset: { voConfirm: 'x' } })).confirmLabel, 'OK');
+});
+
+test('confirmButtons focus Cancel for destructive actions and run the action only on confirm', () => {
+  let hidden = 0;
+  let ran = 0;
+  const modal = { hideModal: () => { hidden += 1; } };
+  const [cancel, confirm] = confirmButtons({ cancelLabel: 'Abbrechen', confirmLabel: 'Löschen', danger: true }, () => modal, () => { ran += 1; });
+  assert.deepEqual([cancel.text, cancel.active, confirm.text, confirm.active, confirm.btnClass], ['Abbrechen', true, 'Löschen', false, 'btn-danger']);
+  cancel.trigger();
+  assert.deepEqual([hidden, ran], [1, 0]);
+  confirm.trigger();
+  assert.deepEqual([hidden, ran], [2, 1]);
+
+  const [, warn] = confirmButtons({ cancelLabel: 'c', confirmLabel: 'w', danger: false }, () => modal, () => {});
+  assert.deepEqual([warn.active, warn.btnClass], [true, 'btn-warning']);
+});
+
+test('backendCancelLabel reads the label of the top frame when the iframe has none', () => {
+  assert.equal(backendCancelLabel({ TYPO3: { lang: { 'button.cancel': 'Abbrechen' } } }), 'Abbrechen');
+  assert.equal(backendCancelLabel({ top: { TYPO3: { lang: { 'button.cancel': 'Annuler' } } } }), 'Annuler');
+  assert.equal(backendCancelLabel({}), 'Cancel');
+  assert.equal(backendCancelLabel({ get top() { throw new Error('cross-origin'); } }), 'Cancel');
 });
