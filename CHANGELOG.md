@@ -9,6 +9,7 @@ All notable changes to this package. Format: [Keep a Changelog](https://keepacha
 - Native `<video>` elements are named with `aria-label` (video title) instead of `title`; the "cannot be played" notice is a `<span class="vo-native__notice" role="status">` inside the player (was `::after` of `.vo-native--unavailable` with `data-vo-unavailable`): custom CSS/templates that targeted the old markup must follow ([#24](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/24)).
 
 ### Fixed
+- Video browser: tiles show the full title (or the UUID) as tooltip; the title is clamped to two lines ([#28](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/28)).
 - Chapter scene buttons: the accessible name is the visible text (time, then label, e.g. "0:10 Intro") instead of "Intro · 0:10" (WCAG 2.5.3) ([#26](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/26)).
 - Hosted mini player: tabbing onto the iframe (a blur right after a key press) no longer counts as started playback; clicks and touch taps still do ([#25](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/25)).
 - The `<video>` built by the facade/lightbox click has an accessible name (`aria-label`, the video title), like the directly rendered one; the "cannot be played" notice is text in a `role="status"` element and announced ([#24](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/24)).
