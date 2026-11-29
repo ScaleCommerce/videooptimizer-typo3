@@ -271,6 +271,48 @@
             <trans-unit id="extconf.storageOrigin">
                 <source>Storage origin: Origin of the object storage behind the presigned upload URLs (browser uploads PUT there; allowed in the backend CSP). Only change it for a self-hosted platform. Default https://object-storage.scale.sc</source>
             </trans-unit>
+            <trans-unit id="vo_palette.mode">
+                <source>Player and presentation</source>
+            </trans-unit>
+            <trans-unit id="vo_palette.playback">
+                <source>Playback</source>
+            </trans-unit>
+            <trans-unit id="vo_palette.scroll">
+                <source>Scrolling</source>
+            </trans-unit>
+            <trans-unit id="vo_palette.start">
+                <source>Start and subtitles</source>
+            </trans-unit>
+            <trans-unit id="vo_palette.format">
+                <source>Format</source>
+            </trans-unit>
+            <trans-unit id="vo_palette.heroText">
+                <source>Texts</source>
+            </trans-unit>
+            <trans-unit id="vo_palette.heroCta">
+                <source>Button</source>
+            </trans-unit>
+            <trans-unit id="vo_palette.heroLook">
+                <source>Appearance</source>
+            </trans-unit>
+            <trans-unit id="vo_palette.cta">
+                <source>Button</source>
+            </trans-unit>
+            <trans-unit id="vo_item_count.label">
+                <source>Number of videos</source>
+            </trans-unit>
+            <trans-unit id="vo_item_count.description">
+                <source>0 = default (grid: 12, list: 24 per page), at most 48.</source>
+            </trans-unit>
+            <trans-unit id="vo_tag_filter.label">
+                <source>Only videos with these tags</source>
+            </trans-unit>
+            <trans-unit id="vo_tag_filter.description">
+                <source>Comma-separated; a video must carry all of them. Leave empty to show every video.</source>
+            </trans-unit>
+            <trans-unit id="vo_palette.selection">
+                <source>Selection</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

@@ -1,0 +1,32 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+<!-- Row actions of a video: primary action visible, the rest in a dropdown. -->
+<a href="{video.detailUrl}" class="btn btn-default btn-sm"><core:icon identifier="actions-open" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.row.details" /></a>
+<div class="dropdown d-inline-block">
+    <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
+        <span class="visually-hidden"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.row.actions" /></span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+        <f:if condition="{managed}">
+            <li><a href="{video.thumbnailPickerUrl}" class="dropdown-item"><core:icon identifier="actions-image" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.row.thumbnail" /></a></li>
+        </f:if>
+        <li><a href="{video.subtitlesUrl}" class="dropdown-item"><core:icon identifier="actions-comment" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.row.subtitles" /></a></li>
+        <f:if condition="{may.delete}">
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form action="{video.deleteVideoUrl}" method="post" data-vo-confirm="{f:translate(key: 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.delete.confirm')}" data-vo-confirm-title="{f:translate(key: 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:confirm.title')}" data-vo-confirm-danger>
+                    <input type="hidden" name="libraryId" value="{libraryId}">
+                    <input type="hidden" name="videoUuid" value="{video.uuid}">
+                    <input type="hidden" name="formToken" value="{video.deleteVideoToken}">
+                    <input type="hidden" name="tagFilter" value="{tagFilter}">
+                    <input type="hidden" name="pages" value="{pages}">
+                    <button type="submit" class="dropdown-item text-danger"><core:icon identifier="actions-delete" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.delete.submit" /></button>
+                </form>
+            </li>
+        </f:if>
+    </ul>
+</div>
+</html>

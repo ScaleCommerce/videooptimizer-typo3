@@ -23,7 +23,7 @@ final class FormDraft
         'updateLibrary' => ['name', 'description', 'codec', 'resolutions', 'encodingQuality'],
         'ingest' => ['sourceUrl', 'title', 'tags', 'metadata'],
         'upload' => ['title', 'tags', 'metadata'],
-        'setMetadata' => ['metadata'],
+        'updateVideo' => ['title', 'tags', 'metadata'],
         'uploadSubtitle' => ['language', 'kind', 'isDefault'],
         'createSubtitleLanguage' => ['code', 'label'],
     ];

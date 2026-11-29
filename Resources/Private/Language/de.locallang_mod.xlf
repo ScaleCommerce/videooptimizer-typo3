@@ -117,35 +117,11 @@
             </trans-unit>
             <trans-unit id="list.row.openVideos">
                 <source>Videos &amp; upload</source>
-                <target>Videos &amp; Upload</target>
-            </trans-unit>
-            <trans-unit id="list.row.manage">
-                <source>Manage (edit, reprocess, delete)</source>
-                <target>Verwalten (bearbeiten, neu verarbeiten, löschen)</target>
+                <target>Videos</target>
             </trans-unit>
             <trans-unit id="list.codecDefault">
                 <source>default</source>
                 <target>Standard</target>
-            </trans-unit>
-            <trans-unit id="list.edit.name">
-                <source>Name</source>
-                <target>Name</target>
-            </trans-unit>
-            <trans-unit id="list.edit.description">
-                <source>Description</source>
-                <target>Beschreibung</target>
-            </trans-unit>
-            <trans-unit id="list.edit.codec">
-                <source>Codec</source>
-                <target>Codec</target>
-            </trans-unit>
-            <trans-unit id="list.edit.resolutions">
-                <source>Resolutions</source>
-                <target>Auflösungen</target>
-            </trans-unit>
-            <trans-unit id="list.edit.submit">
-                <source>Save changes</source>
-                <target>Änderungen speichern</target>
             </trans-unit>
             <trans-unit id="list.edit.hint">
                 <source>(empty fields are left unchanged, except the description which is cleared)</source>
@@ -188,8 +164,8 @@
                 <target>Codec</target>
             </trans-unit>
             <trans-unit id="list.create.resolutions">
-                <source>Resolutions (ctrl/cmd-click for multiple)</source>
-                <target>Auflösungen (Mehrfachauswahl mit Strg/Cmd-Klick)</target>
+                <source>Resolutions</source>
+                <target>Auflösungen</target>
             </trans-unit>
             <trans-unit id="list.create.submit">
                 <source>Create library</source>
@@ -204,8 +180,8 @@
                 <target>(Kodierung läuft – die Seite aktualisiert sich im Ruhezustand alle 10 s)</target>
             </trans-unit>
             <trans-unit id="videos.summary.count">
-                <source>%d video(s)</source>
-                <target>%d Video(s)</target>
+                <source>Videos: %d</source>
+                <target>Videos: %d</target>
             </trans-unit>
             <trans-unit id="videos.summary.codec">
                 <source>codec %s</source>
@@ -291,25 +267,9 @@
                 <source>Subtitles</source>
                 <target>Untertitel</target>
             </trans-unit>
-            <trans-unit id="videos.row.manage">
-                <source>Rename / tags / delete</source>
-                <target>Umbenennen / Tags / Löschen</target>
-            </trans-unit>
-            <trans-unit id="videos.rename.label">
-                <source>New title</source>
-                <target>Neuer Titel</target>
-            </trans-unit>
-            <trans-unit id="videos.rename.submit">
-                <source>Rename</source>
-                <target>Umbenennen</target>
-            </trans-unit>
             <trans-unit id="videos.tags.label">
                 <source>Tags (comma-separated, replaces the current set)</source>
                 <target>Tags (kommagetrennt, ersetzt die bisherigen Tags)</target>
-            </trans-unit>
-            <trans-unit id="videos.tags.submit">
-                <source>Save tags</source>
-                <target>Tags speichern</target>
             </trans-unit>
             <trans-unit id="videos.delete.submit">
                 <source>Delete video</source>
@@ -528,8 +488,8 @@
                 <target>Die Neuverarbeitung ist nur für Bibliotheken mit Medienverwaltung durch VideoOptimizer verfügbar.</target>
             </trans-unit>
             <trans-unit id="flash.library.reprocessQueued">
-                <source>Reprocessing started: %d video(s) queued.</source>
-                <target>Neuverarbeitung gestartet: %d Video(s) in der Warteschlange.</target>
+                <source>Reprocessing started, videos queued: %d.</source>
+                <target>Neuverarbeitung gestartet, Videos in der Warteschlange: %d.</target>
             </trans-unit>
             <trans-unit id="flash.library.reprocessStarted">
                 <source>Reprocessing started for the library.</source>
@@ -582,14 +542,6 @@
             <trans-unit id="flash.video.titleRequired">
                 <source>Please enter a new title.</source>
                 <target>Bitte geben Sie einen neuen Titel ein.</target>
-            </trans-unit>
-            <trans-unit id="flash.video.renamed">
-                <source>Video renamed to "%s".</source>
-                <target>Video in „%s“ umbenannt.</target>
-            </trans-unit>
-            <trans-unit id="flash.video.tagsUpdated">
-                <source>Tags updated (empty list clears all tags).</source>
-                <target>Tags aktualisiert (eine leere Liste entfernt alle Tags).</target>
             </trans-unit>
             <trans-unit id="flash.video.deleted">
                 <source>Video %s… deleted.</source>
@@ -655,10 +607,6 @@
                 <source>Quality (finer detail, larger files)</source>
                 <target>Qualität (mehr Detailtreue, größere Dateien)</target>
             </trans-unit>
-            <trans-unit id="list.edit.quality">
-                <source>Encoding quality</source>
-                <target>Kodierqualität</target>
-            </trans-unit>
             <trans-unit id="list.create.quality">
                 <source>Encoding quality</source>
                 <target>Kodierqualität</target>
@@ -684,8 +632,8 @@
                 <target>Diese Sprachen stehen für alle Videos zur Verfügung. Eine Sprache lässt sich erst löschen, wenn kein Video mehr Untertitel darin hat.</target>
             </trans-unit>
             <trans-unit id="subtitles.languages.videos">
-                <source>Used by %d video(s)</source>
-                <target>Von %d Video(s) verwendet</target>
+                <source>Used by videos: %d</source>
+                <target>Verwendet in Videos: %d</target>
             </trans-unit>
             <trans-unit id="subtitles.languages.delete.confirm">
                 <source>Delete the subtitle language %s?</source>
@@ -766,18 +714,6 @@
             <trans-unit id="videos.metadata.help">
                 <source>Up to 10 keys (a-z, 0-9, _ . -), values up to 64 characters, e.g. CMS IDs. Removing a line deletes the key.</source>
                 <target>Bis zu 10 Schlüssel (a-z, 0-9, _ . -), Werte bis 64 Zeichen, z. B. CMS-IDs. Wird eine Zeile entfernt, wird der Schlüssel gelöscht.</target>
-            </trans-unit>
-            <trans-unit id="videos.metadata.submit">
-                <source>Save metadata</source>
-                <target>Metadaten speichern</target>
-            </trans-unit>
-            <trans-unit id="flash.video.metadataUpdated">
-                <source>Metadata saved.</source>
-                <target>Metadaten gespeichert.</target>
-            </trans-unit>
-            <trans-unit id="flash.video.metadataUnchanged">
-                <source>Metadata unchanged.</source>
-                <target>Metadaten unverändert.</target>
             </trans-unit>
             <trans-unit id="videos.paging.shown">
                 <source>Showing %1$d of %2$d videos.</source>
@@ -982,6 +918,66 @@
             <trans-unit id="videos.paging.loaded">
                 <source>%1$d matching videos loaded.</source>
                 <target>%1$d passende Videos geladen.</target>
+            </trans-unit>
+            <trans-unit id="notice.token.settings">
+                <source>Open extension configuration</source>
+                <target>Extension-Konfiguration öffnen</target>
+            </trans-unit>
+            <trans-unit id="list.row.actions">
+                <source>Actions</source>
+                <target>Aktionen</target>
+            </trans-unit>
+            <trans-unit id="list.row.edit">
+                <source>Edit library</source>
+                <target>Bibliothek bearbeiten</target>
+            </trans-unit>
+            <trans-unit id="list.table.actions">
+                <source>Actions</source>
+                <target>Aktionen</target>
+            </trans-unit>
+            <trans-unit id="list.reprocess.forceItem">
+                <source>Reprocess all videos (force)</source>
+                <target>Alle Videos neu verarbeiten (erzwingen)</target>
+            </trans-unit>
+            <trans-unit id="list.create.resolutionsHelp">
+                <source>Leave all unchecked to use the platform defaults.</source>
+                <target>Ohne Auswahl gelten die Standardwerte der Plattform.</target>
+            </trans-unit>
+            <trans-unit id="library.title">
+                <source>Edit library – %s</source>
+                <target>Bibliothek bearbeiten – %s</target>
+            </trans-unit>
+            <trans-unit id="library.docTitle">
+                <source>Edit library</source>
+                <target>Bibliothek bearbeiten</target>
+            </trans-unit>
+            <trans-unit id="videos.table.thumbnail">
+                <source>Thumbnail</source>
+                <target>Vorschaubild</target>
+            </trans-unit>
+            <trans-unit id="videos.row.details">
+                <source>Details</source>
+                <target>Details</target>
+            </trans-unit>
+            <trans-unit id="video.title">
+                <source>Video details – %s</source>
+                <target>Videodetails – %s</target>
+            </trans-unit>
+            <trans-unit id="video.docTitle">
+                <source>Video details</source>
+                <target>Videodetails</target>
+            </trans-unit>
+            <trans-unit id="flash.video.updated">
+                <source>Video "%s" saved.</source>
+                <target>Video „%s“ gespeichert.</target>
+            </trans-unit>
+            <trans-unit id="flash.video.unchanged">
+                <source>Nothing changed.</source>
+                <target>Keine Änderungen vorhanden.</target>
+            </trans-unit>
+            <trans-unit id="js.upload.progressBar">
+                <source>Upload progress</source>
+                <target>Upload-Fortschritt</target>
             </trans-unit>
         </body>
     </file>

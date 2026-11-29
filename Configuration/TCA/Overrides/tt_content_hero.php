@@ -6,7 +6,7 @@ use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 
 defined('TYPO3') || die();
 
-// Hero-only options. Loaded after tt_content.php (alphabetical order of the Overrides files).
+// Hero-only option columns (the hero tab itself is part of the type's showitem in tt_content.php).
 // The allowed values here are mirrored (and enforced, unknown -> default) in VideoHeroController.
 $lll = 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:';
 
@@ -45,6 +45,7 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
     ],
     'vo_hero_cta_label' => [
         'label' => $lll . 'vo_hero_cta_label.label',
+        'displayCond' => 'FIELD:vo_hero_cta_mode:!=:none',
         'config' => [
             'type' => 'input',
             'max' => 50,
@@ -66,12 +67,3 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
     'vo_hero_height' => $select('vo_hero_height', ['compact', 'default', 'full'], 'default'),
     'vo_hero_align' => $select('vo_hero_align', ['left', 'center'], 'left'),
 ]);
-
-ExtensionManagementUtility::addToAllTCAtypes(
-    'tt_content',
-    '--div--;' . $lll . 'vo_hero.div,
-    vo_hero_eyebrow, vo_hero_subtitle, vo_hero_cta_mode, vo_hero_cta_label, vo_hero_cta_link,
-    vo_hero_overlay, vo_hero_height, vo_hero_align',
-    'videooptimizer_videohero',
-    'after:vo_subtitle_lang'
-);

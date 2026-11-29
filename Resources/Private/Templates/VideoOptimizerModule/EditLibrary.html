@@ -1,0 +1,28 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <h1><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:library.title" arguments="{0: library.name}" /></h1>
+
+    <f:render partial="Module/Notice" arguments="{errorMessage: errorMessage, tokenProblem: tokenProblem, settingsUrl: settingsUrl}" />
+
+    <f:if condition="{library}">
+        <form action="{updateUrl}" method="post" id="{formId}" class="card">
+            <input type="hidden" name="libraryId" value="{libraryId}">
+            <input type="hidden" name="formToken" value="{updateToken}">
+            <div class="card-body">
+                <fieldset{f:if(condition: may.manage, else: ' disabled')}>
+                    <f:render partial="Module/LibraryFields" arguments="{prefix: 'vo-edit', values: values, codecChoices: codecChoices, resolutionChoices: resolutionChoices, create: 0}" />
+                </fieldset>
+                <p class="small text-body-secondary mt-3 mb-0"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.edit.hint" /></p>
+            </div>
+        </form>
+    </f:if>
+</f:section>
+
+</html>

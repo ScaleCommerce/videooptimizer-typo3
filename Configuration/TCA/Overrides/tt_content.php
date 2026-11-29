@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ScaleCommerce\VideoOptimizer\Backend\Data\VideoSubtitleLanguageItemsProcessor;
+use ScaleCommerce\VideoOptimizer\Backend\Tca\PlayerTab;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 
 defined('TYPO3') || die();
@@ -40,6 +41,7 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
         'label' => 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_player.autoplay',
         'config' => [
             'type' => 'check',
+            'renderType' => 'checkboxToggle',
             'default' => 0,
         ],
     ],
@@ -47,6 +49,7 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
         'label' => 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_player.loop',
         'config' => [
             'type' => 'check',
+            'renderType' => 'checkboxToggle',
             'default' => 0,
         ],
     ],
@@ -54,6 +57,7 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
         'label' => 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_player.muted',
         'config' => [
             'type' => 'check',
+            'renderType' => 'checkboxToggle',
             'default' => 0,
         ],
     ],
@@ -61,6 +65,7 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
         'label' => 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_player.controls',
         'config' => [
             'type' => 'check',
+            'renderType' => 'checkboxToggle',
             'default' => 1,
         ],
     ],
@@ -76,6 +81,7 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
         'label' => 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_player.fit_cover',
         'config' => [
             'type' => 'check',
+            'renderType' => 'checkboxToggle',
             'default' => 0,
         ],
     ],
@@ -95,6 +101,7 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
     ],
     'vo_presentation' => [
         'label' => 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_presentation.label',
+        'onChange' => 'reload',
         'description' => 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_presentation.description',
         'config' => [
             'type' => 'select',
@@ -105,6 +112,27 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
                 ['label' => 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_presentation.lightbox', 'value' => 'lightbox'],
             ],
             'default' => 'direct',
+        ],
+    ],
+    // Grid and list: how many videos and which tags (0 / empty = the element's default: all, 12 or 24).
+    'vo_item_count' => [
+        'label' => 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_item_count.label',
+        'description' => 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_item_count.description',
+        'config' => [
+            'type' => 'number',
+            'default' => 0,
+            'range' => ['lower' => 0, 'upper' => 48],
+        ],
+    ],
+    'vo_tag_filter' => [
+        'label' => 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_tag_filter.label',
+        'description' => 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_tag_filter.description',
+        'config' => [
+            'type' => 'input',
+            'max' => 200,
+            'eval' => 'trim',
+            'default' => '',
+            'placeholder' => 'promo, webinar',
         ],
     ],
     'vo_subtitle_lang' => [
@@ -128,43 +156,52 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
     ],
 ]);
 
-// Hero/single/detail: pick a library, then one of its videos. Grid/list: show a whole library (or all).
-// The General, Language, Access and Notes tabs are appended automatically by TYPO3 (TcaPreparation);
-// the DB columns of all vo_* fields are derived from this TCA (no ext_tables.sql needed).
-$playerOptions = "
-    --div--;LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:vo_player.div,
-    vo_player_mode, vo_autoplay, vo_loop, vo_muted, vo_controls, vo_start_time, vo_fit_cover, vo_subtitle_lang";
-// Single and detail also choose how the player appears (direct, facade, lightbox); the other types
-// have a fixed presentation (hero background, cards that open a lightbox).
-$playerOptionsPresentation = str_replace('vo_player_mode,', 'vo_player_mode, vo_presentation,', $playerOptions);
+// Palettes of the player tab (see PlayerTab); the General, Language, Access and Notes tabs are appended
+// automatically by TYPO3 (TcaPreparation). The DB columns of all vo_* fields are derived from this TCA.
+$GLOBALS['TCA']['tt_content']['palettes'] = array_merge($GLOBALS['TCA']['tt_content']['palettes'] ?? [], PlayerTab::palettes());
 
-$showItemVideo = "
-    --palette--;;headers,
-    vo_library_id,
-    vo_video_uuid,
-    $playerOptions,
+$tail = ",
     --div--;core.form.tabs:appearance,
     --palette--;;frames,
     --div--;core.form.tabs:categories,
     categories";
+$lll = 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang.xlf:';
 
-$showItemVideoPresentation = str_replace($playerOptions, $playerOptionsPresentation, $showItemVideo);
+// Hero/single/detail: pick a library, then one of its videos. Grid/list: show a whole library (or all).
+$showItemHero = "
+    --palette--;;headers,
+    vo_library_id,
+    vo_video_uuid,
+    " . PlayerTab::showItem(false, false, false) . ",
+    --div--;{$lll}vo_hero.div,
+    --palette--;;voHeroText,
+    --palette--;;voHeroCta,
+    --palette--;;voHeroLook" . $tail;
+
+$showItemSingle = "
+    --palette--;;headers,
+    vo_library_id,
+    vo_video_uuid,
+    " . PlayerTab::showItem(true, true, true) . $tail;
+
+$showItemDetail = "
+    --palette--;;headers,
+    vo_library_id,
+    vo_video_uuid,
+    " . PlayerTab::showItem(true, false, false) . $tail;
 
 $showItemLibrary = "
     --palette--;;headers,
     vo_library_id,
-    $playerOptions,
-    --div--;core.form.tabs:appearance,
-    --palette--;;frames,
-    --div--;core.form.tabs:categories,
-    categories";
+    --palette--;;voSelection,
+    " . PlayerTab::showItem(false, false, false) . $tail;
 
 $recordTypes = [
-    ['value' => 'videooptimizer_videohero', 'icon' => 'videooptimizer-videohero', 'label' => 'vo_ct.videohero', 'showItem' => $showItemVideo],
-    ['value' => 'videooptimizer_videosingle', 'icon' => 'videooptimizer-videosingle', 'label' => 'vo_ct.videosingle', 'showItem' => $showItemVideoPresentation],
+    ['value' => 'videooptimizer_videohero', 'icon' => 'videooptimizer-videohero', 'label' => 'vo_ct.videohero', 'showItem' => $showItemHero],
+    ['value' => 'videooptimizer_videosingle', 'icon' => 'videooptimizer-videosingle', 'label' => 'vo_ct.videosingle', 'showItem' => $showItemSingle],
     ['value' => 'videooptimizer_videogrid', 'icon' => 'videooptimizer-videogrid', 'label' => 'vo_ct.videogrid', 'showItem' => $showItemLibrary],
     ['value' => 'videooptimizer_videolist', 'icon' => 'videooptimizer-videolist', 'label' => 'vo_ct.videolist', 'showItem' => $showItemLibrary],
-    ['value' => 'videooptimizer_videodetail', 'icon' => 'videooptimizer-videodetail', 'label' => 'vo_ct.videodetail', 'showItem' => $showItemVideoPresentation],
+    ['value' => 'videooptimizer_videodetail', 'icon' => 'videooptimizer-videodetail', 'label' => 'vo_ct.videodetail', 'showItem' => $showItemDetail],
 ];
 
 // Label of the "Video" group in the new-content-element wizard (without it TYPO3 shows the raw key "video").

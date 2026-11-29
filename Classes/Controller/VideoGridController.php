@@ -6,6 +6,7 @@ namespace ScaleCommerce\VideoOptimizer\Controller;
 
 use Psr\Http\Message\ResponseInterface;
 use ScaleCommerce\VideoOptimizer\Api\VideoOptimizerException;
+use ScaleCommerce\VideoOptimizer\Player\ElementOptions;
 
 class VideoGridController extends AbstractVideoController
 {
@@ -19,7 +20,7 @@ class VideoGridController extends AbstractVideoController
 
         try {
             $libraryId = $this->configuredLibraryId();
-            $page = $this->client->listVideosPage(self::GRID_LIMIT, null, $libraryId !== '' ? $libraryId : null);
+            $page = $this->client->listVideosPage(ElementOptions::itemCount($this->currentRecord(), self::GRID_LIMIT), null, $libraryId !== '' ? $libraryId : null, ElementOptions::tagFilter($this->currentRecord()));
             $videos = is_array($page['items'] ?? null) ? $page['items'] : [];
         } catch (VideoOptimizerException|\InvalidArgumentException $exception) {
             $errorCode = 'api';

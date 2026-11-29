@@ -27,6 +27,34 @@ document.addEventListener('submit', (event) => {
     );
 });
 
+/**
+ * DocHeader buttons (data-vo-toggle="<panel id>") show and hide a panel of the page, e.g. the create form.
+ */
+const toggles = Array.from(document.querySelectorAll('[data-vo-toggle]'));
+const syncToggles = () => {
+  toggles.forEach((toggle) => {
+    const panel = document.getElementById(toggle.dataset.voToggle);
+    if (panel) {
+      toggle.setAttribute('aria-expanded', String(!panel.hidden));
+    }
+  });
+};
+syncToggles();
+toggles.forEach((toggle) => {
+  toggle.addEventListener('click', () => {
+    const panel = document.getElementById(toggle.dataset.voToggle);
+    if (!panel) {
+      return;
+    }
+    panel.hidden = !panel.hidden;
+    syncToggles();
+    if (!panel.hidden) {
+      panel.scrollIntoView({ block: 'nearest' });
+      panel.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+    }
+  });
+});
+
 const refreshRoot = document.querySelector('[data-vo-auto-refresh]');
 if (refreshRoot !== null && refreshRoot.dataset.voAutoRefresh) {
     let dirty = false;

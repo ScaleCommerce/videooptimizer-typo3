@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ScaleCommerce\VideoOptimizer\Backend\Tca\PlayerTab;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 
 defined('TYPO3') || die();
@@ -41,25 +42,32 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
             'default' => 'left',
         ],
     ],
+    // Play while scrolling and the mini player only exist for the direct presentation (an unset value counts
+    // as direct, see ElementOptions); the stored values stay when the presentation changes.
     'vo_scroll_play' => [
         'label' => $lll . 'vo_scroll_play.label',
         'description' => $lll . 'vo_scroll_play.description',
+        'displayCond' => ['AND' => ['FIELD:vo_presentation:!=:facade', 'FIELD:vo_presentation:!=:lightbox']],
         'config' => [
             'type' => 'check',
+            'renderType' => 'checkboxToggle',
             'default' => 0,
         ],
     ],
     'vo_mini_player' => [
         'label' => $lll . 'vo_mini_player.label',
         'description' => $lll . 'vo_mini_player.description',
+        'displayCond' => ['AND' => ['FIELD:vo_presentation:!=:facade', 'FIELD:vo_presentation:!=:lightbox']],
         'config' => [
             'type' => 'check',
+            'renderType' => 'checkboxToggle',
             'default' => 0,
         ],
     ],
     'vo_format' => [
         'label' => $lll . 'vo_format.label',
         'description' => $lll . 'vo_format.description',
+        'onChange' => 'reload',
         'config' => [
             'type' => 'select',
             'renderType' => 'selectSingle',
@@ -74,9 +82,11 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
             'default' => 'original',
         ],
     ],
+    // The focal point only matters when the format crops the video.
     'vo_focus_x' => [
         'label' => $lll . 'vo_focus_x.label',
         'description' => $lll . 'vo_focus_x.description',
+        'displayCond' => ['AND' => ['FIELD:vo_format:REQ:true', 'FIELD:vo_format:!=:original']],
         'config' => [
             'type' => 'number',
             'default' => 50,
@@ -85,6 +95,7 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
     ],
     'vo_focus_y' => [
         'label' => $lll . 'vo_focus_y.label',
+        'displayCond' => ['AND' => ['FIELD:vo_format:REQ:true', 'FIELD:vo_format:!=:original']],
         'config' => [
             'type' => 'number',
             'default' => 50,
@@ -126,23 +137,21 @@ ExtensionManagementUtility::addTCAcolumns('tt_content', [
     ],
 ]);
 
-$playerOptions = "
-    --div--;{$lll}vo_player.div,
-    vo_player_mode, vo_presentation, vo_autoplay, vo_scroll_play, vo_mini_player, vo_loop, vo_muted, vo_controls, vo_start_time, vo_fit_cover, vo_format, vo_focus_x, vo_focus_y, vo_subtitle_lang";
+$tail = ",
+    --div--;core.form.tabs:appearance,
+    --palette--;;frames,
+    --div--;core.form.tabs:categories,
+    categories";
 
 $showItemSplit = "
     --palette--;;headers,
     vo_eyebrow,
     bodytext,
-    vo_cta_label, vo_cta_link,
+    --palette--;;voCta,
     vo_split_side,
     vo_library_id,
     vo_video_uuid,
-    $playerOptions,
-    --div--;core.form.tabs:appearance,
-    --palette--;;frames,
-    --div--;core.form.tabs:categories,
-    categories";
+    " . PlayerTab::showItem(true, true, true) . $tail;
 
 $showItemSpotlight = "
     --palette--;;headers,
@@ -150,11 +159,7 @@ $showItemSpotlight = "
     vo_caption,
     vo_library_id,
     vo_video_uuid,
-    $playerOptions,
-    --div--;core.form.tabs:appearance,
-    --palette--;;frames,
-    --div--;core.form.tabs:categories,
-    categories";
+    " . PlayerTab::showItem(true, true, true) . $tail;
 
 $showItemChapters = "
     --palette--;;headers,
@@ -162,12 +167,7 @@ $showItemChapters = "
     vo_scene_titles,
     vo_library_id,
     vo_video_uuid,
-    --div--;{$lll}vo_player.div,
-    vo_player_mode, vo_autoplay, vo_scroll_play, vo_mini_player, vo_loop, vo_muted, vo_controls, vo_start_time, vo_subtitle_lang,
-    --div--;core.form.tabs:appearance,
-    --palette--;;frames,
-    --div--;core.form.tabs:categories,
-    categories";
+    " . PlayerTab::showItem(false, true, false, false) . $tail;
 
 $recordTypes = [
     ['value' => 'videooptimizer_videosplit', 'icon' => 'videooptimizer-videosplit', 'label' => 'vo_ct.videosplit', 'showItem' => $showItemSplit,
@@ -190,17 +190,3 @@ foreach ($recordTypes as $type) {
         $type['additional']
     );
 }
-
-// The single video element offers the format and play while scrolling as well.
-ExtensionManagementUtility::addToAllTCAtypes(
-    'tt_content',
-    'vo_format, vo_focus_x, vo_focus_y',
-    'videooptimizer_videosingle',
-    'after:vo_fit_cover'
-);
-ExtensionManagementUtility::addToAllTCAtypes(
-    'tt_content',
-    'vo_scroll_play, vo_mini_player',
-    'videooptimizer_videosingle',
-    'after:vo_autoplay'
-);
