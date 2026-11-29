@@ -2,6 +2,33 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
+## [2.4.0] - 2026-11-29
+
+### Upgrade
+- Content element forms: the fields of the *Player options* tab are grouped in palettes (`voMode`, `voPlayback`, `voScroll`, `voStart`, `voFormat`, hero `voHeroText|voHeroCta|voHeroLook`, `voCta`, `voSelection`); site packages that position own fields with `after:vo_subtitle_lang`, `after:vo_autoplay` or similar must use the palette name or the new order. The five hero/split/single fields were moved from `addToAllTCAtypes()` into the record type definitions ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- Content element forms: *play while scrolling* and *mini player* are hidden unless the presentation is *direct*, the focal point unless the format is not *original*, the hero button label when the button is off; stored values stay and the frontend output is unchanged ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- New columns `vo_item_count` and `vo_tag_filter` (Video Grid / List): run **System → Maintenance → Analyze Database Structure** (or `extension:setup`); existing elements keep their 12 / 24 videos without a tag filter ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- Backend module: the actions `rename`, `setTags` and `setMetadata` are replaced by `video` (details page) and `updateVideo` (one form), `editLibrary` is new (Modules.php); the `manage` permission covers them. Template overrides of the module must follow the new templates and partials `Partials/Module/*` ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+
+### Added
+- Module: DocHeader buttons for *Create a new library*, *Upload* and *Import from URL*; library and video row actions in a dropdown; edit library and video details on their own page with Save in the DocHeader ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- Module: one banner with a link to the extension configuration when the token is missing or rejected, on every page; create, edit, upload and delete forms are not shown without the matching permission ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- Video Grid / List: *Number of videos* (1-48) and *Only videos with these tags* ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- Playwright end-to-end tests with a fake API (module in en/de, flows, upload, rejected token, editor, frontend players, axe-core, dark mode), `just e2e` in the dev environment, GitHub Actions job and an optional nightly live smoke (secret `VO_E2E_TOKEN`) ([#36](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/36)).
+- Test mode of the API client: `VO_E2E_API_BASE` is honoured only in the application context `Testing` or `Development/E2E`, only for loopback hosts and `host.docker.internal`; production behaviour is unchanged ([#36](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/36)).
+- `videooptimizer:demo --update-video` points the existing samples at the current demo video, `--purge-e2e` removes test elements (Development context only) ([#36](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/36)).
+
+### Changed
+- Module: resolutions are chosen with checkboxes, the upload shows a Bootstrap progress bar, no gap above the page title ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- Content element forms: player options in palettes, toggles for the on/off options, options hidden when they do not apply ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- German and English texts: no "(s)" plurals in the module ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+
+### Fixed
+- Module: a video without a title can still get tags and metadata saved ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- Module: the video details page offers the thumbnail link only for media-managed libraries ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- Module: green status badges meet the WCAG AA contrast ([#35](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/35)).
+- Module: what you typed into a form (library, upload, URL import, metadata, subtitles) is still there after a validation or API error, kept in the backend session for one redirect ([#34](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/34)).
+
 ## [2.3.1] - 2026-11-29
 
 ### Upgrade

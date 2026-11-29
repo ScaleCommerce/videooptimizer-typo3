@@ -8,6 +8,7 @@ use Psr\Http\Message\ResponseInterface;
 use ScaleCommerce\VideoOptimizer\Api\FailureKind;
 use ScaleCommerce\VideoOptimizer\Api\ReadyPages;
 use ScaleCommerce\VideoOptimizer\Api\VideoOptimizerException;
+use ScaleCommerce\VideoOptimizer\Player\ElementOptions;
 use TYPO3\CMS\Core\Routing\PageArguments;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\HttpUtility;
@@ -67,10 +68,11 @@ class VideoListController extends AbstractVideoController
     protected function loadPage(?string $cursor): array
     {
         $libraryId = $this->configuredLibraryId();
+        $tags = ElementOptions::tagFilter($this->currentRecord());
 
         return ReadyPages::collect(
-            fn (?string $at, int $limit): array => $this->client->listVideosPage($limit, $at, $libraryId !== '' ? $libraryId : null),
-            self::PAGE_SIZE,
+            fn (?string $at, int $limit): array => $this->client->listVideosPage($limit, $at, $libraryId !== '' ? $libraryId : null, $tags),
+            ElementOptions::itemCount($this->currentRecord(), self::PAGE_SIZE),
             $cursor
         );
     }

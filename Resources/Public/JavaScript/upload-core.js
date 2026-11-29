@@ -29,7 +29,7 @@ export const format = (text, ...args) => {
 export function confirmDialog(form, cancelLabel = backendCancelLabel()) {
   const submit = form.querySelector('button[type="submit"]');
   const forced = Boolean(form.dataset.voConfirmForce) && form.querySelector('input[name="force"]:checked') !== null;
-  const danger = submit?.classList.contains('btn-danger') ?? false;
+  const danger = 'voConfirmDanger' in form.dataset || (submit?.classList.contains('btn-danger') ?? false);
   return {
     title: form.dataset.voConfirmTitle ?? '',
     content: forced ? form.dataset.voConfirmForce : form.dataset.voConfirm,

@@ -104,6 +104,42 @@ final class ElementOptions
         return (int)(is_scalar($row['vo_mini_player'] ?? null) ? $row['vo_mini_player'] : 0) === 1;
     }
 
+    /**
+     * Number of videos of a grid or list: the stored value (1-48), else the element's default (0 / empty / invalid).
+     *
+     * @param array<string, mixed> $row
+     */
+    public static function itemCount(array $row, int $default): int
+    {
+        $value = $row['vo_item_count'] ?? 0;
+        $count = is_numeric($value) ? (int)$value : 0;
+
+        return $count >= 1 ? min(48, $count) : $default;
+    }
+
+    /**
+     * Tag filter of a grid or list: up to 10 tags (50 characters each), a video must carry all of them.
+     *
+     * @param array<string, mixed> $row
+     * @return list<string>
+     */
+    public static function tagFilter(array $row): array
+    {
+        $value = $row['vo_tag_filter'] ?? '';
+        if (!is_string($value)) {
+            return [];
+        }
+        $tags = [];
+        foreach (explode(',', strip_tags($value)) as $tag) {
+            $tag = trim($tag);
+            if ($tag !== '' && mb_strlen($tag) <= 50 && !in_array(mb_strtolower($tag), array_map('mb_strtolower', $tags), true)) {
+                $tags[] = $tag;
+            }
+        }
+
+        return array_slice($tags, 0, 10);
+    }
+
     /** Header type used when the record has none (the fluid_styled_content default). */
     private const DEFAULT_HEADER_LEVEL = 2;
 

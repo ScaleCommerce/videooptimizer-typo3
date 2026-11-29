@@ -10,9 +10,7 @@
     <h1><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.title" /></h1>
     <p class="text-body-secondary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.intro" /></p>
 
-    <f:if condition="{errorMessage}">
-        <div class="alert alert-danger" role="alert">{errorMessage}</div>
-    </f:if>
+    <f:render partial="Module/Notice" arguments="{errorMessage: errorMessage, tokenProblem: tokenProblem, settingsUrl: settingsUrl}" />
 
     <f:if condition="{savings.compression.videos}">
         <div class="row g-3 mb-4">
@@ -42,171 +40,76 @@
     </f:if>
 
     <f:if condition="{tokenProblem}"><f:else>
-    <div class="table-fit">
-        <table class="table table-hover vo-table">
-            <thead>
-                <tr>
-                    <th><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.table.name" /></th>
-                    <th><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.table.videos" /></th>
-                    <th><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.table.codec" /></th>
-                    <th><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.table.resolutions" /></th>
-                    <th><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.table.managed" /></th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                <f:for each="{libraryRows}" as="library">
-                    <tr>
-                        <td>
-                            <strong>{library.name}</strong>
-                            <f:if condition="{library.description}">
-                                <div class="small text-body-secondary">{library.description}</div>
-                            </f:if>
-                        </td>
-                        <td>{library.video_count}</td>
-                        <td>
-                            {library.codec}
-                            <f:if condition="{library.encodingQuality}">
-                                <div class="small text-body-secondary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.{library.encodingQuality}" /></div>
-                            </f:if>
-                        </td>
-                        <td>{library.resolutions}</td>
-                        <td>
-                            <f:if condition="{library.media_managed}">
-                                <f:then><span class="badge text-bg-success"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.managed.yes" /></span></f:then>
-                                <f:else><span class="badge text-bg-secondary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.managed.no" /></span></f:else>
-                            </f:if>
-                        </td>
-                        <td class="text-end text-nowrap">
-                            <a href="{library.videosUrl}" class="btn btn-default btn-sm">
-                                <core:icon identifier="actions-video" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.row.openVideos" />
-                            </a>
-                        </td>
-                    </tr>
-                    <tr class="vo-manage-row">
-                        <td colspan="6">
-                            <details class="vo-details">
-                                <summary><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.row.manage" /></summary>
-                                <div class="card card-body mt-2">
-                                    <form action="{library.updateUrl}" method="post" class="row g-3">
-                                        <input type="hidden" name="libraryId" value="{library.id}">
-                                        <input type="hidden" name="formToken" value="{library.updateToken}">
-                                        <div class="col-md-3">
-                                            <label for="vo-edit-name-{library.id}" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.edit.name" /></label>
-                                            <input type="text" id="vo-edit-name-{library.id}" name="name" value="{library.name}" class="form-control">
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label for="vo-edit-description-{library.id}" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.edit.description" /></label>
-                                            <input type="text" id="vo-edit-description-{library.id}" name="description" value="{library.description}" class="form-control">
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label for="vo-edit-codec-{library.id}" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.edit.codec" /></label>
-                                            <select id="vo-edit-codec-{library.id}" name="codec" class="form-select">
-                                                <option value=""><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.codecDefault" /></option>
-                                                <f:for each="{library.availableCodecs}" as="codecKey">
-                                                    <option value="{codecKey}"{f:if(condition: '{library.codec} == {codecKey}', then: ' selected')}>{codecKey}</option>
-                                                </f:for>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label for="vo-edit-resolutions-{library.id}" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.edit.resolutions" /></label>
-                                            <select id="vo-edit-resolutions-{library.id}" name="resolutions[]" multiple size="4" class="form-select">
-                                                <f:for each="{library.resolutionOptions}" as="resolutionOption">
-                                                    <option value="{resolutionOption.value}"{f:if(condition: resolutionOption.selected, then: ' selected')}>{resolutionOption.value}</option>
-                                                </f:for>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label for="vo-edit-quality-{library.id}" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.edit.quality" /></label>
-                                            <select id="vo-edit-quality-{library.id}" name="encodingQuality" class="form-select">
-                                                <option value=""><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.unchanged" /></option>
-                                                <option value="performance"{f:if(condition: '{library.encodingQuality} == \'performance\'', then: ' selected')}><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.performance" /></option>
-                                                <option value="quality"{f:if(condition: '{library.encodingQuality} == \'quality\'', then: ' selected')}><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.quality" /></option>
-                                            </select>
-                                            <div class="form-text"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.help" /></div>
-                                        </div>
-                                        <div class="col-12 d-flex flex-wrap align-items-center gap-3">
-                                            <button type="submit" class="btn btn-primary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.edit.submit" /></button>
-                                            <span class="small text-body-secondary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.edit.hint" /></span>
-                                        </div>
-                                    </form>
-                                </div>
-                                <div class="d-flex flex-wrap gap-2 mt-2">
-                                    <!-- Reprocess needs media-managed storage; delivery-only libraries answer with 400 -->
-                                    <f:if condition="{library.media_managed}">
-                                        <form action="{library.reprocessUrl}" method="post" data-vo-confirm="{f:translate(key: 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.reprocess.confirm')}" data-vo-confirm-force="{f:translate(key: 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.reprocess.confirmForce')}" data-vo-confirm-title="{f:translate(key: 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:confirm.title')}">
-                                            <input type="hidden" name="libraryId" value="{library.id}">
-                                            <input type="hidden" name="formToken" value="{library.reprocessToken}">
-                                            <div class="form-check form-check-inline">
-                                                <input type="checkbox" id="vo-force-{library.id}" name="force" value="1" class="form-check-input">
-                                                <label for="vo-force-{library.id}" class="form-check-label small"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.reprocess.force" /></label>
-                                            </div>
-                                            <button type="submit" class="btn btn-warning btn-sm"><core:icon identifier="actions-refresh" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.reprocess.submit" /></button>
-                                        </form>
-                                    </f:if>
-                                    <form action="{library.deleteUrl}" method="post" data-vo-confirm="{f:translate(key: 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.delete.confirm')}" data-vo-confirm-title="{f:translate(key: 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:confirm.title')}">
-                                        <input type="hidden" name="libraryId" value="{library.id}">
-                                        <input type="hidden" name="formToken" value="{library.deleteToken}">
-                                        <button type="submit" class="btn btn-danger btn-sm"><core:icon identifier="actions-delete" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.delete.submit" /></button>
-                                    </form>
-                                </div>
-                            </details>
-                        </td>
-                    </tr>
-                </f:for>
-                <f:if condition="{libraryRows}"><f:else>
-                    <tr>
-                        <td colspan="6" class="text-body-secondary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.empty" /></td>
-                    </tr>
-                </f:else></f:if>
-            </tbody>
-        </table>
-    </div>
+    <f:if condition="{may.manage}">
+        <section id="vo-create-panel" class="card mb-4"{f:if(condition: showCreate, else: ' hidden')}>
+            <div class="card-header"><h2 class="h5 mb-0"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.title" /></h2></div>
+            <div class="card-body">
+                <form action="{createUrl}" method="post" id="vo-create-form">
+                    <input type="hidden" name="formToken" value="{createToken}">
+                    <f:render partial="Module/LibraryFields" arguments="{prefix: 'vo-lib', values: draft, codecChoices: encodings.codecs, resolutionChoices: encodings.resolutions, create: 1}" />
+                    <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+                        <button type="submit" class="btn btn-primary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.submit" /></button>
+                        <span class="small text-body-secondary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.hint" /></span>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </f:if>
 
-    <h2 class="h4 mt-4"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.title" /></h2>
-    <div class="card card-body">
-        <form action="{createUrl}" method="post" class="row g-3">
-            <input type="hidden" name="formToken" value="{createToken}">
-            <div class="col-md-3">
-                <label for="vo-lib-name" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.name" /></label>
-                <input type="text" id="vo-lib-name" name="name" required class="form-control">
+    <f:if condition="{libraryRows}">
+        <f:then>
+            <div class="table-fit">
+                <table class="table table-hover align-middle vo-table">
+                    <thead>
+                        <tr>
+                            <th><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.table.name" /></th>
+                            <th><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.table.videos" /></th>
+                            <th><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.table.codec" /></th>
+                            <th><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.table.resolutions" /></th>
+                            <th><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.table.managed" /></th>
+                            <th><span class="visually-hidden"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.table.actions" /></span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <f:for each="{libraryRows}" as="library">
+                            <tr>
+                                <td>
+                                    <a href="{library.videosUrl}" class="fw-semibold">{library.name}</a>
+                                    <f:if condition="{library.description}">
+                                        <div class="small text-body-secondary">{library.description}</div>
+                                    </f:if>
+                                </td>
+                                <td>{library.video_count}</td>
+                                <td>
+                                    {library.codec}
+                                    <f:if condition="{library.encodingQuality}">
+                                        <div class="small text-body-secondary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.{library.encodingQuality}" /></div>
+                                    </f:if>
+                                </td>
+                                <td>{library.resolutions}</td>
+                                <td>
+                                    <f:if condition="{library.media_managed}">
+                                        <f:then><span class="badge text-bg-success"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.managed.yes" /></span></f:then>
+                                        <f:else><span class="badge text-bg-secondary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.managed.no" /></span></f:else>
+                                    </f:if>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a href="{library.videosUrl}" class="btn btn-default btn-sm"><core:icon identifier="actions-video" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.row.openVideos" /></a>
+                                    <f:if condition="{may.manage} || {may.delete}"><f:render partial="Module/LibraryActions" arguments="{library: library, may: may}" /></f:if>
+                                </td>
+                            </tr>
+                        </f:for>
+                    </tbody>
+                </table>
             </div>
-            <div class="col-md-3">
-                <label for="vo-lib-description" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.description" /></label>
-                <input type="text" id="vo-lib-description" name="description" class="form-control">
+        </f:then>
+        <f:else>
+            <div class="callout callout-info" role="status">
+                <div class="callout-icon"><span class="icon-emphasized"><core:icon identifier="actions-info" size="small" /></span></div>
+                <div class="callout-content"><div class="callout-body"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.empty" /></div></div>
             </div>
-            <div class="col-md-3">
-                <label for="vo-lib-codec" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.codec" /></label>
-                <select id="vo-lib-codec" name="codec" class="form-select">
-                    <option value=""><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.codecDefault" /></option>
-                    <f:for each="{encodings.codecs}" as="encoding">
-                        <option value="{encoding.key}"{f:if(condition: '{encoding.available} == 0', then: ' disabled')}>{encoding.label}</option>
-                    </f:for>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label for="vo-lib-resolutions" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.resolutions" /></label>
-                <select id="vo-lib-resolutions" name="resolutions[]" multiple size="4" class="form-select">
-                    <f:for each="{encodings.resolutions}" as="resolution">
-                        <option value="{resolution.key}"{f:if(condition: '{resolution.available} == 0', then: ' disabled')}>{resolution.label}</option>
-                    </f:for>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label for="vo-lib-quality" class="form-label"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.quality" /></label>
-                <select id="vo-lib-quality" name="encodingQuality" class="form-select">
-                    <option value=""><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.codecDefault" /></option>
-                    <option value="performance"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.performance" /></option>
-                    <option value="quality"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.quality" /></option>
-                </select>
-                <div class="form-text"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.quality.help" /></div>
-            </div>
-            <div class="col-12">
-                <button type="submit" class="btn btn-primary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.submit" /></button>
-            </div>
-        </form>
-    </div>
-    <p class="small text-body-secondary mt-2"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.hint" /></p>
+        </f:else>
+    </f:if>
     </f:else></f:if>
 </f:section>
 

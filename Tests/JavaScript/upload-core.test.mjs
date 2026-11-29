@@ -288,6 +288,15 @@ test('confirmDialog names the button after the action and marks deletes as destr
   assert.deepEqual(dialog, { title: 'Please confirm', content: 'Delete it?', confirmLabel: 'Delete library', cancelLabel: 'Abbrechen', danger: true });
 });
 
+test('confirmDialog treats a form marked data-vo-confirm-danger as destructive (dropdown items)', () => {
+  const dialog = confirmDialog(formWith({
+    dataset: { voConfirm: 'Delete?', voConfirmDanger: '' },
+    submit: { cls: ['dropdown-item', 'text-danger'], text: ' Delete video ' },
+  }), 'Cancel');
+  assert.equal(dialog.danger, true);
+  assert.equal(dialog.confirmLabel, 'Delete video');
+});
+
 test('confirmDialog uses the forced text for a forced reprocess and stays a warning', () => {
   const dialog = confirmDialog(formWith({
     dataset: { voConfirm: 'Reprocess?', voConfirmForce: 'Reprocess ALL?' },

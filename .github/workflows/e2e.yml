@@ -1,0 +1,134 @@
+name: E2E
+
+on:
+  push:
+    branches: [main, 'feat/**', 'fix/**']
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *' # nightly: the live smoke runs only when the secret VO_E2E_TOKEN exists
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Playwright (fake API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Pushes to main/feat/fix branches run it; pull requests only from forks (otherwise the push already ran).
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
+    env:
+      TYPO3_CONTEXT: Development/E2E
+      VO_API_TOKEN: e2e-token
+      VO_CACHE_TTL: '1'
+      VO_DEMO_VIDEO_UUID: aaaaaaaa-0001-4000-8000-000000000001
+      VO_E2E_API_BASE: http://127.0.0.1:9411/api/v1
+      E2E_BE_PASSWORD: E2e-Pass-2026!x
+      E2E_BASE_URL: http://127.0.0.1:8093
+      E2E_FAKE_API: http://127.0.0.1:9411
+      E2E_CLI: php /home/runner/t3/vendor/bin/typo3
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, intl, gd, zip, mbstring, xml, curl, fileinfo
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Tests/E2E/package-lock.json
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: e2e-composer-${{ hashFiles('composer.json') }}
+
+      - name: TYPO3 instance with the extension
+        run: Tests/E2E/ci/setup-instance.sh /home/runner/t3 "$GITHUB_WORKSPACE"
+
+      - name: Start the fake API and TYPO3
+        run: |
+          (cd Tests/E2E && nohup node fake-api/server.mjs > /tmp/fake-api.log 2>&1 &)
+          Tests/E2E/ci/start-instance.sh /home/runner/t3
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8093/typo3/login > /dev/null && break; sleep 1; done
+
+      - name: Install test dependencies
+        working-directory: Tests/E2E
+        run: npm ci --no-audit --no-fund
+
+      - name: Chrome for Playwright
+        working-directory: Tests/E2E
+        run: npx playwright install chrome
+
+      - name: Playwright
+        working-directory: Tests/E2E
+        run: npx playwright test
+
+      - name: Report and logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            Tests/E2E/playwright-report
+            Tests/E2E/test-results
+            /tmp/fake-api.log
+            /tmp/typo3-server.log
+          retention-days: 7
+
+  live-smoke:
+    name: Live smoke (real API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    env:
+      VO_E2E_TOKEN: ${{ secrets.VO_E2E_TOKEN }}
+      TYPO3_CONTEXT: Development
+      VO_API_TOKEN: ${{ secrets.VO_E2E_TOKEN }}
+      E2E_BE_PASSWORD: E2e-Pass-2026!x
+      E2E_BASE_URL: http://127.0.0.1:8093
+    steps:
+      - name: Secret present?
+        id: gate
+        run: |
+          if [ -n "$VO_E2E_TOKEN" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; echo "VO_E2E_TOKEN is not set, the live smoke is skipped"; fi
+
+      - uses: actions/checkout@v7
+        if: steps.gate.outputs.run == 'true'
+
+      - uses: shivammathur/setup-php@v2
+        if: steps.gate.outputs.run == 'true'
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, intl, gd, zip, mbstring, xml, curl, fileinfo
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v7
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Tests/E2E/package-lock.json
+
+      - name: TYPO3 instance with the extension (real API)
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          Tests/E2E/ci/setup-instance.sh /home/runner/t3 "$GITHUB_WORKSPACE"
+          Tests/E2E/ci/start-instance.sh /home/runner/t3
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8093/typo3/login > /dev/null && break; sleep 1; done
+
+      - name: Playwright live smoke
+        if: steps.gate.outputs.run == 'true'
+        working-directory: Tests/E2E
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install chrome
+          npx playwright test -c playwright.live.config.mjs

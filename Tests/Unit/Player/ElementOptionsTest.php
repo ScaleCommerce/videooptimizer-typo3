@@ -91,4 +91,25 @@ final class ElementOptionsTest extends TestCase
         self::assertNull(ElementOptions::headline(['header' => 'Hi'])['sub']);
         self::assertSame('', ElementOptions::headline(['header' => 'Hi', 'header_position' => 'evil'])['header']['position']);
     }
+
+    #[Test]
+    public function itemCountFallsBackToTheElementDefaultAndIsCapped(): void
+    {
+        self::assertSame(12, ElementOptions::itemCount([], 12), 'existing records have no value');
+        self::assertSame(12, ElementOptions::itemCount(['vo_item_count' => 0], 12));
+        self::assertSame(12, ElementOptions::itemCount(['vo_item_count' => 'x'], 12));
+        self::assertSame(12, ElementOptions::itemCount(['vo_item_count' => -3], 12));
+        self::assertSame(6, ElementOptions::itemCount(['vo_item_count' => '6'], 24));
+        self::assertSame(48, ElementOptions::itemCount(['vo_item_count' => 500], 24));
+    }
+
+    #[Test]
+    public function tagFilterIsCleanedDeduplicatedAndLimited(): void
+    {
+        self::assertSame([], ElementOptions::tagFilter([]));
+        self::assertSame([], ElementOptions::tagFilter(['vo_tag_filter' => ['x']]));
+        self::assertSame(['promo', 'Webinar'], ElementOptions::tagFilter(['vo_tag_filter' => ' promo, <b>Webinar</b>,PROMO,, ']));
+        self::assertSame([], ElementOptions::tagFilter(['vo_tag_filter' => str_repeat('a', 51)]));
+        self::assertCount(10, ElementOptions::tagFilter(['vo_tag_filter' => implode(',', range(1, 15))]));
+    }
 }

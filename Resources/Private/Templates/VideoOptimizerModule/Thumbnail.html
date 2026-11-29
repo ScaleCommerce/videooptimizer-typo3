@@ -10,9 +10,7 @@
     <h1><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:thumbnail.title" arguments="{0: videoTitle}" /></h1>
     <p class="text-body-secondary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:thumbnail.intro" /></p>
 
-    <f:if condition="{errorMessage}">
-        <div class="alert alert-danger" role="alert">{errorMessage}</div>
-    </f:if>
+    <f:render partial="Module/Notice" arguments="{errorMessage: errorMessage, tokenProblem: tokenProblem, settingsUrl: settingsUrl}" />
 
     <f:if condition="{currentThumbnail}">
         <div class="mb-4">
@@ -21,7 +19,7 @@
         </div>
     </f:if>
 
-    <f:if condition="{posterManaged}">
+    <f:if condition="{posterManaged} && {may.manage}">
         <section class="card card-body vstack gap-3 mb-4" data-vo-poster="{posterConfig}">
             <h2 class="h4 mb-0"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:poster.title" /></h2>
             <p class="text-body-secondary mb-0"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:poster.intro" /></p>
@@ -50,7 +48,7 @@
                         <img src="{frame.url}" alt="{f:translate(key: 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:thumbnail.frame', arguments: {0: frame.index})}" class="card-img-top" loading="lazy">
                         <div class="card-body d-flex align-items-center justify-content-between gap-2">
                             <span class="small text-body-secondary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:thumbnail.frame" arguments="{0: frame.index}" /></span>
-                            <button type="submit" class="btn btn-primary btn-sm"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:thumbnail.set" /></button>
+                            <f:if condition="{may.manage}"><button type="submit" class="btn btn-primary btn-sm"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:thumbnail.set" /></button></f:if>
                         </div>
                     </form>
                 </div>

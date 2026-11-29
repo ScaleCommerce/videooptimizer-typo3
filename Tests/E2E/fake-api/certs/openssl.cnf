@@ -1,0 +1,8 @@
+[req]
+distinguished_name = dn
+x509_extensions = v3
+prompt = no
+[dn]
+CN = VideoOptimizer E2E fake
+[v3]
+subjectAltName = DNS:videooptimizer.eu,DNS:*.videooptimizer.eu,DNS:*.cdn.videooptimizer.eu,DNS:object-storage.scale.sc,DNS:localhost

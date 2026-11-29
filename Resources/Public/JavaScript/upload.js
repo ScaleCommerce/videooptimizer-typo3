@@ -29,6 +29,36 @@ const el = (tag, className, text) => {
   return node;
 };
 
+/** Bootstrap progress bar (the backend's own look) with a determinate and a "busy" state. */
+const progressBar = (label) => {
+  const element = el('div', 'progress w-100');
+  element.setAttribute('role', 'progressbar');
+  element.setAttribute('aria-valuemin', '0');
+  element.setAttribute('aria-valuemax', '100');
+  if (label) {
+    element.setAttribute('aria-label', label);
+  }
+  const bar = el('div', 'progress-bar');
+  bar.style.width = '0%';
+  element.append(bar);
+  return {
+    element,
+    set(percent) {
+      bar.classList.remove('progress-bar-striped', 'progress-bar-animated');
+      bar.style.width = `${percent}%`;
+      element.setAttribute('aria-valuenow', String(percent));
+    },
+    indeterminate() {
+      bar.classList.add('progress-bar-striped', 'progress-bar-animated');
+      bar.style.width = '100%';
+      element.removeAttribute('aria-valuenow');
+    },
+    remove() {
+      element.remove();
+    },
+  };
+};
+
 // ---------------------------------------------------------------------------------------------
 // Video upload
 // ---------------------------------------------------------------------------------------------
@@ -70,11 +100,9 @@ class VideoUpload {
     this.message = el('div', '');
     this.message.setAttribute('role', 'status');
     this.message.setAttribute('aria-live', 'polite');
-    this.progress = el('progress', 'w-100');
-    this.progress.max = 100;
-    this.progress.value = 0;
+    this.progress = progressBar(this.labels.progressBar || '');
     this.actions = el('div', 'd-flex flex-wrap gap-2');
-    this.panel.append(this.message, this.progress, this.actions);
+    this.panel.append(this.message, this.progress.element, this.actions);
     this.form.after(this.panel);
   }
 
@@ -128,13 +156,13 @@ class VideoUpload {
         labels: this.labels,
         onProgress: (bytes) => {
           const percent = Math.min(100, Math.floor((bytes / file.size) * 100));
-          this.progress.value = percent;
+          this.progress.set(percent);
           this.setMessage(format(this.labels.progress, percent, formatBytes(Math.min(bytes, file.size)), formatBytes(file.size)));
         },
         onRetry: (part, attempt, max) => this.setMessage(format(this.labels.retry, part, attempt, max), 'warning'),
       });
 
-      this.progress.removeAttribute('value');
+      this.progress.indeterminate();
       this.setMessage(this.labels.finishing);
       cancel.remove();
       await requestJson('POST', this.config.urls.complete, {
@@ -158,7 +186,7 @@ class VideoUpload {
   }
 
   async watch(uuid) {
-    this.progress.removeAttribute('value');
+    this.progress.indeterminate();
     this.setMessage(this.labels.processing);
     const cancelPoll = this.addAction(this.labels.showList, 'btn-default', () => window.location.reload());
     this.running = false; // processing continues on the platform; the form may be used again
@@ -166,7 +194,7 @@ class VideoUpload {
     window.removeEventListener('beforeunload', this.guard);
     try {
       const video = await pollVideo(this.config.urls.status, uuid, (v) => v.status === 'ready' || v.status === 'failed' || v.ready === true);
-      this.progress.value = 100;
+      this.progress.set(100);
       cancelPoll.remove();
       await this.refresh();
       if (video.status === 'failed') {
