@@ -577,8 +577,7 @@ body:has(dialog.vo-lightbox[open]) {
     border-radius: 8px;
 }
 
-.vo-native--unavailable::after {
-    content: attr(data-vo-unavailable);
+.vo-native__notice {
     position: absolute;
     left: 50%;
     bottom: 16px;

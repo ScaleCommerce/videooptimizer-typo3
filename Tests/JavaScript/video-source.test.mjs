@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { applyTracks, attachVideoSource, bindHostedToggle, bindPlaybackToggle, destroyVideoSource, motionReduced, setHlsLoader } from '../../Resources/Public/Js/video-source.js';
+import { applyTracks, attachVideoSource, bindHostedToggle, bindPlaybackToggle, destroyVideoSource, markUnavailable, motionReduced, nameVideo, setHlsLoader } from '../../Resources/Public/Js/video-source.js';
 import { parseConfig, safeUrl } from '../../Resources/Public/Js/native-config.js';
 
 globalThis.window = globalThis;
@@ -469,4 +469,51 @@ test('hosted hero with reduced motion never loads the iframe before play', () =>
     assert.equal(button.attributes['aria-label'], 'Play');
     button.click();
     assert.equal(frame.attrs.src, 'https://player.videooptimizer.eu/embed/x');
+});
+
+function fakeWrapper() {
+    const classes = new Set();
+    return {
+        children: [],
+        classList: { add: (name) => classes.add(name), contains: (name) => classes.has(name) },
+        querySelector(selector) {
+            return this.children.find((child) => `.${child.className}` === selector) ?? null;
+        },
+        appendChild(child) {
+            this.children.push(child);
+        },
+    };
+}
+const noticeDoc = {
+    createElement: () => ({
+        attributes: {},
+        setAttribute(name, value) {
+            this.attributes[name] = value;
+        },
+    }),
+};
+
+test('markUnavailable announces the message as text in a role="status" element, once', async () => {
+    const wrapper = fakeWrapper();
+    const video = { controls: true, removeAttribute() {} };
+    markUnavailable(wrapper, video, 'Cannot be played', noticeDoc, 5);
+    markUnavailable(wrapper, video, 'Cannot be played', noticeDoc, 5);
+    assert.equal(wrapper.children[0].textContent, undefined, 'the live region is empty when inserted');
+    await new Promise((resolve) => setTimeout(resolve, 30));
+
+    assert.equal(video.controls, false);
+    assert.equal(wrapper.classList.contains('vo-native--unavailable'), true);
+    assert.equal(wrapper.children.length, 1);
+    assert.equal(wrapper.children[0].attributes.role, 'status');
+    assert.equal(wrapper.children[0].textContent, 'Cannot be played');
+    assert.equal(wrapper.attributes?.['data-vo-unavailable'], undefined);
+});
+
+test('nameVideo sets aria-label from the title and leaves the video alone without one', () => {
+    const named = { attributes: {}, setAttribute(n, v) { this.attributes[n] = v; } };
+    nameVideo(named, 'Clip');
+    assert.equal(named.attributes['aria-label'], 'Clip');
+    const unnamed = { attributes: {}, setAttribute(n, v) { this.attributes[n] = v; } };
+    nameVideo(unnamed, '');
+    assert.deepEqual(unnamed.attributes, {});
 });
