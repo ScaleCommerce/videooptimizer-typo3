@@ -5,9 +5,11 @@ All notable changes to this package. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Upgrade
+- Scene buttons of "Video Chapters" no longer carry an `aria-label` (the visible text is the name); custom chapters templates that print `{scene.aria}` must drop it, the `aria` key is gone from `Scenes::build()` ([#26](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/26)).
 - Native `<video>` elements are named with `aria-label` (video title) instead of `title`; the "cannot be played" notice is a `<span class="vo-native__notice" role="status">` inside the player (was `::after` of `.vo-native--unavailable` with `data-vo-unavailable`): custom CSS/templates that targeted the old markup must follow ([#24](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/24)).
 
 ### Fixed
+- Chapter scene buttons: the accessible name is the visible text (time, then label, e.g. "0:10 Intro") instead of "Intro · 0:10" (WCAG 2.5.3) ([#26](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/26)).
 - Hosted mini player: tabbing onto the iframe (a blur right after a key press) no longer counts as started playback; clicks and touch taps still do ([#25](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/25)).
 - The `<video>` built by the facade/lightbox click has an accessible name (`aria-label`, the video title), like the directly rendered one; the "cannot be played" notice is text in a `role="status"` element and announced ([#24](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/24)).
 - Backend upload: a part PUT that the storage answers with a 4xx other than 408/429 (e.g. an expired presigned URL) is no longer retried; the error shows the HTTP status ([#27](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/27)).

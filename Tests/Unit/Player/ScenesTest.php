@@ -52,9 +52,9 @@ final class ScenesTest extends TestCase
         self::assertSame('0:10', $scenes[0]['time']);
         self::assertSame('https://api.videooptimizer.eu/api/v1/videos/' . self::UUID . '/thumbnails/0', $scenes[0]['thumb']);
         self::assertSame('Intro', $scenes[0]['label']);
-        self::assertSame('Intro · 0:10', $scenes[0]['aria']);
+        // The visible text (time, then label) is the button's accessible name: no separate aria-label.
+        self::assertArrayNotHasKey('aria', $scenes[0]);
         self::assertSame('Scene 2', $scenes[1]['label']);
-        self::assertSame('Scene 2 · 1:00', $scenes[1]['aria']);
         self::assertSame('x', $scenes[2]['label']);
     }
 
