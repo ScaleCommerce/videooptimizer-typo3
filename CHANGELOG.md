@@ -2,6 +2,11 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Backend upload: a part PUT that the storage answers with a 4xx other than 408/429 (e.g. an expired presigned URL) is no longer retried; the error shows the HTTP status ([#27](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/27)).
+
 ## [2.2.0] - 2026-11-28
 
 ### Upgrade
