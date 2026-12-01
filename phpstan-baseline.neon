@@ -103,12 +103,6 @@ parameters:
 			path: Classes/Backend/Module/VideoOptimizerModuleController.php
 
 		-
-			message: '#^Call to an undefined method TYPO3\\CMS\\Core\\Site\\Entity\\SiteInterface\:\:getSettings\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: Classes/Controller/AbstractVideoController.php
-
-		-
 			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

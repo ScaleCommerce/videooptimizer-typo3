@@ -213,11 +213,20 @@ export function observeVisibility(element, onChange, rootMargin = '0px', thresho
     return () => observer.disconnect();
 }
 
+/** Set on a <video> or <iframe> by a theme control that paused it: the plugin never starts it by itself. */
+export const USER_PAUSED = 'data-vo-user-paused';
+
+/** True when a theme control paused this media element (`data-vo-user-paused`, value ignored). */
+export function userPaused(media) {
+    return media?.hasAttribute?.(USER_PAUSED) === true;
+}
+
 /**
  * Plays a muted, autoplaying video only while it is visible and pauses it when it scrolls out of
- * view. Once the visitor pauses it themselves it is not resumed automatically. `threshold` is the
- * share of the element that must be visible (play while scrolling uses 0.5); `canPause()` can veto the
- * pause on leaving (the mini player pins the playing video instead).
+ * view. Once the visitor pauses it themselves (also through a theme control that sets
+ * `data-vo-user-paused`) it is not resumed automatically; playing it again clears both. `threshold` is
+ * the share of the element that must be visible (play while scrolling uses 0.5); `canPause()` can veto
+ * the pause on leaving (the mini player pins the playing video instead).
  */
 export function autoplayWhileVisible(video, observed = video, threshold = 0.25, canPause = () => true) {
     let pausedForViewport = false;
@@ -233,12 +242,13 @@ export function autoplayWhileVisible(video, observed = video, threshold = 0.25, 
     };
     const onPlay = () => {
         pausedByUser = false;
+        video.removeAttribute?.(USER_PAUSED);
     };
     video.addEventListener('pause', onPause);
     video.addEventListener('play', onPlay);
     const stop = observeVisibility(observed, (visible) => {
         // A finished non-looping video is not restarted when it scrolls back into view.
-        if (visible && video.paused && !pausedByUser && !video.ended) {
+        if (visible && video.paused && !pausedByUser && !userPaused(video) && !video.ended) {
             video.play().catch(() => {});
         } else if (!visible && !video.paused && canPause()) {
             pausedForViewport = true;
@@ -313,6 +323,45 @@ export function motionReduced(win = window) {
 }
 
 /**
+ * The pause/play button to wire to a self-playing video or hosted player, or null. The attribute
+ * `data-vo-no-toggle` on the media element or on any ancestor (a section, `<body>`) opts out: the
+ * theme brings its own control, so the server-rendered button is removed and not wired.
+ */
+export function playbackToggleFor(media, button) {
+    if (!button) {
+        return null;
+    }
+    if (media?.closest?.('[data-vo-no-toggle]')) {
+        button.remove();
+        return null;
+    }
+    return button;
+}
+
+/**
+ * Whether a hosted background player is loaded right away. Never when a theme control paused it
+ * (`paused`, from `data-vo-user-paused`). With reduced motion / data saver an autoplaying player waits
+ * for the pause/play button; without a button it stays unloaded (poster only) unless it does not
+ * autoplay at all, so nothing starts moving that the visitor could not stop.
+ */
+export function hostedHeroStarts(src, hasButton, reduced, paused = false) {
+    if (paused) {
+        return false;
+    }
+    if (!reduced) {
+        return true;
+    }
+    if (hasButton) {
+        return false;
+    }
+    try {
+        return new URL(src).searchParams.get('autoplay') !== '1';
+    } catch {
+        return false;
+    }
+}
+
+/**
  * Pause/play button for a video that plays by itself (WCAG 2.2.2). `initialPlaying` says whether it is
  * meant to start playing on its own (autoplay without reduced motion).
  *
@@ -335,10 +384,15 @@ export function bindPlaybackToggle(video, button, attached, labels, initialPlayi
     const onClick = () => {
         if (!ready) {
             intent = !intent;
+            if (intent) {
+                video.removeAttribute?.(USER_PAUSED);
+            }
             update(intent);
             return;
         }
         if (video.paused) {
+            // The visitor plays it again: a pause by a theme control no longer applies.
+            video.removeAttribute?.(USER_PAUSED);
             video.play().catch(() => {});
         } else {
             video.pause();
@@ -389,6 +443,8 @@ export function bindHostedToggle(frame, button, src, labels, start, doc = docume
     const set = (on) => {
         playing = on;
         if (on) {
+            // The visitor plays it again: a pause by a theme control no longer applies.
+            frame.removeAttribute(USER_PAUSED);
             frame.setAttribute('src', src);
             marker.after(frame);
         } else {

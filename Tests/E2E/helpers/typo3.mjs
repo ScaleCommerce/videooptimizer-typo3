@@ -1,4 +1,7 @@
 import { execSync } from 'node:child_process';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
 
@@ -104,4 +107,30 @@ export async function newElementUrl(page, ctype) {
   expect(edit).toMatch(/%5Btt_content%5D%5B[^%]*%5D=edit/);
 
   return edit.replace(/%5Btt_content%5D%5B[^%]*%5D=edit/, '%5Btt_content%5D%5B1%5D=new') + `&defVals%5Btt_content%5D%5BCType%5D=${ctype}`;
+}
+
+/**
+ * Runs `body` with temporary site settings of the site "main" (settings.yaml of its site configuration) and
+ * restores the previous file afterwards (or removes it), flushing the caches both times. The site
+ * configuration lives in E2E_SITE_CONFIG; the default is the one of the dev environment around this checkout.
+ */
+export async function withSiteSettings(yaml, body) {
+  const dir = process.env.E2E_SITE_CONFIG || fileURLToPath(new URL('../../../../../config/sites/main/', import.meta.url));
+  if (!existsSync(join(dir, 'config.yaml'))) {
+    throw new Error(`No site configuration in ${dir} (set E2E_SITE_CONFIG)`);
+  }
+  const file = join(dir, 'settings.yaml');
+  const previous = existsSync(file) ? readFileSync(file, 'utf8') : null;
+  writeFileSync(file, yaml);
+  try {
+    cli('cache:flush');
+    return await body();
+  } finally {
+    if (previous === null) {
+      rmSync(file, { force: true });
+    } else {
+      writeFileSync(file, previous);
+    }
+    cli('cache:flush');
+  }
 }

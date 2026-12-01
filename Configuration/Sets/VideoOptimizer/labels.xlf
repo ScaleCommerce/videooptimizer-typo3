@@ -15,6 +15,12 @@
       <trans-unit id="settings.description.videooptimizer.structuredData">
         <source>Adds JSON-LD for hero, single and detail elements (one VideoObject per video) and an ItemList for grid and list elements.</source>
       </trans-unit>
+      <trans-unit id="settings.videooptimizer.playbackToggle">
+        <source>Show the pause/play button on background and autoplaying videos</source>
+      </trans-unit>
+      <trans-unit id="settings.description.videooptimizer.playbackToggle">
+        <source>Adds a pause/play button to the hero background video and to native players that start by themselves. A single video or a part of the page opts out with the HTML attribute data-vo-no-toggle on the video or an enclosing element. When switched off, the theme must provide another way to pause moving content that plays longer than five seconds (WCAG 2.2.2).</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

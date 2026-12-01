@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { fake, IDS } from '../helpers/fake.mjs';
-import { cli, watchErrors } from '../helpers/typo3.mjs';
+import { cli, watchErrors, withSiteSettings } from '../helpers/typo3.mjs';
 
 // The demo page (root page) carries one element of each kind (see Classes/Command/DemoCommand.php), pointed at
 // the fake API's video. "n)" in the header of a sample names it.
@@ -102,4 +102,72 @@ test('an unknown video does not break the page (the element shows its notice for
   expect(response?.status()).toBe(200);
   await expect(page.locator('.vo-notice').first()).toBeVisible();
   await expect(sample(page, '3)').locator('a.vo-list__title').first()).toBeVisible();
+});
+
+// A theme opts out of the pause/play button with data-vo-no-toggle on any ancestor; here on <body>, set while
+// the page is parsed (before the deferred module runs). A fulfilled route would count as a public page and Chrome
+// would block the media requests to the local fake API.
+const optOutOnBody = (page) => page.addInitScript(() => {
+  new MutationObserver((records, observer) => {
+    if (document.body) {
+      document.body.setAttribute('data-vo-no-toggle', '');
+      observer.disconnect();
+    }
+  }).observe(document, { childList: true, subtree: true });
+});
+
+test('pause/play button: shown on the hero and on an autoplaying native player by default', async ({ page }) => {
+  await page.goto('/');
+  const hero = page.locator('.vo-hero').first();
+  const toggle = hero.locator('[data-vo-toggle]');
+  await expect(toggle).toBeVisible();
+  await expect(hero.locator('iframe[data-vo-src]')).toHaveAttribute('src', /autoplay=1/);
+  await toggle.click();
+  await expect(hero.locator('iframe[data-vo-src]')).toHaveCount(0);
+
+  const scrolling = sample(page, '11)');
+  await scrolling.scrollIntoViewIfNeeded();
+  await expect(scrolling.locator('[data-vo-toggle]')).toBeVisible();
+});
+
+test('pause/play button: data-vo-no-toggle on an ancestor removes it and the videos play as before', async ({ page }) => {
+  const problems = watchErrors(page);
+  await optOutOnBody(page);
+  await page.goto('/');
+  await expect(page.locator('body')).toHaveAttribute('data-vo-no-toggle', '');
+  const hero = page.locator('.vo-hero').first();
+  await expect(hero.locator('iframe[data-vo-src]')).toHaveAttribute('src', /autoplay=1/);
+  await expect(hero.locator('[data-vo-toggle]')).toHaveCount(0);
+
+  const scrolling = sample(page, '11)');
+  await scrolling.locator('video').first().evaluate((v) => v.scrollIntoView({ block: 'center' }));
+  await expect(scrolling.locator('.vo-native[data-vo-ready]')).toHaveCount(1);
+  await expect(scrolling.locator('[data-vo-toggle]')).toHaveCount(0);
+  await expect.poll(() => scrolling.locator('video').first().evaluate((v) => v.currentTime), { timeout: 15_000 }).toBeGreaterThan(0.2);
+  expect(problems).toEqual([]);
+});
+
+test('pause/play button: with the opt-out and reduced motion the autoplaying hero keeps its poster', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await optOutOnBody(page);
+  await page.goto('/');
+  const hero = page.locator('.vo-hero').first();
+  await expect(hero.locator('.vo-hero__poster')).toBeVisible();
+  await expect(hero.locator('[data-vo-toggle]')).toHaveCount(0);
+  await expect(hero.locator('iframe[data-vo-src]')).toHaveCount(0);
+});
+
+test('pause/play button: the site setting videooptimizer.playbackToggle: false leaves the markup out', async ({ page }) => {
+  await withSiteSettings('videooptimizer:\n  playbackToggle: false\n', async () => {
+    const problems = watchErrors(page);
+    await page.goto('/');
+    await expect(page.locator('[data-vo-toggle]')).toHaveCount(0);
+    const hero = page.locator('.vo-hero').first();
+    await expect(hero.locator('iframe[data-vo-src]')).toHaveAttribute('src', /autoplay=1/);
+
+    const scrolling = sample(page, '11)');
+    await scrolling.locator('video').first().evaluate((v) => v.scrollIntoView({ block: 'center' }));
+    await expect.poll(() => scrolling.locator('video').first().evaluate((v) => v.currentTime), { timeout: 15_000 }).toBeGreaterThan(0.2);
+    expect(problems).toEqual([]);
+  });
 });

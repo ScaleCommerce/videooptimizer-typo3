@@ -6,3 +6,7 @@ settings:
     type: bool
     default: true
     category: videooptimizer
+  videooptimizer.playbackToggle:
+    type: bool
+    default: true
+    category: videooptimizer

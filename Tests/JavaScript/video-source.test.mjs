@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { applyTracks, attachVideoSource, bindHostedToggle, bindPlaybackToggle, destroyVideoSource, markUnavailable, motionReduced, nameVideo, setHlsLoader } from '../../Resources/Public/Js/video-source.js';
+import { applyTracks, attachVideoSource, bindHostedToggle, bindPlaybackToggle, destroyVideoSource, hostedHeroStarts, markUnavailable, motionReduced, nameVideo, playbackToggleFor, setHlsLoader, userPaused } from '../../Resources/Public/Js/video-source.js';
 import { parseConfig, safeUrl } from '../../Resources/Public/Js/native-config.js';
 
 globalThis.window = globalThis;
@@ -536,6 +536,123 @@ test('hosted hero with reduced motion never loads the iframe before play', () =>
     assert.equal(button.attributes['aria-label'], 'Play');
     button.click();
     assert.equal(frame.attrs.src, 'https://player.videooptimizer.eu/embed/x');
+});
+
+// A media element inside a chain of ancestors; `optOut` names the levels that carry data-vo-no-toggle.
+function fakeMedia(optOut = []) {
+    const levels = ['video', 'section', 'body'];
+    return {
+        closest(selector) {
+            assert.equal(selector, '[data-vo-no-toggle]');
+            return levels.find((level) => optOut.includes(level)) ?? null;
+        },
+    };
+}
+function fakeToggleButton() {
+    return { removed: false, remove() { this.removed = true; } };
+}
+
+test('the pause/play button is wired unless the video or an ancestor carries data-vo-no-toggle', () => {
+    const kept = fakeToggleButton();
+    assert.equal(playbackToggleFor(fakeMedia(), kept), kept);
+    assert.equal(kept.removed, false);
+
+    for (const level of ['video', 'section', 'body']) {
+        const button = fakeToggleButton();
+        assert.equal(playbackToggleFor(fakeMedia([level]), button), null, `opt-out on ${level}`);
+        assert.equal(button.removed, true, `button removed for an opt-out on ${level}`);
+    }
+});
+
+test('without a server-rendered button there is nothing to wire', () => {
+    assert.equal(playbackToggleFor(fakeMedia(), null), null);
+    assert.equal(playbackToggleFor(fakeMedia(['body']), undefined), null);
+});
+
+test('a hosted hero loads at once without reduced motion, with or without a button', () => {
+    const src = 'https://player.videooptimizer.eu/embed/x?autoplay=1';
+    assert.equal(hostedHeroStarts(src, true, false), true);
+    assert.equal(hostedHeroStarts(src, false, false), true);
+});
+
+test('with reduced motion a hosted hero waits for the button, or keeps the poster when it autoplays without one', () => {
+    assert.equal(hostedHeroStarts('https://player.videooptimizer.eu/embed/x?autoplay=1', true, true), false);
+    assert.equal(hostedHeroStarts('https://player.videooptimizer.eu/embed/x?autoplay=1', false, true), false);
+    // A hero that does not autoplay never had a button and is loaded as before.
+    assert.equal(hostedHeroStarts('https://player.videooptimizer.eu/embed/x?autoplay=0', false, true), true);
+    assert.equal(hostedHeroStarts('not a url', false, true), false);
+});
+
+// A FakeVideo that keeps its attributes (data-vo-user-paused).
+class MarkedVideo extends FakeVideo {
+    pause() {
+        this.paused = true;
+    }
+    attrs = {};
+    hasAttribute(name) {
+        return name in this.attrs;
+    }
+    setAttribute(name, value) {
+        this.attrs[name] = String(value);
+    }
+    removeAttribute(name) {
+        delete this.attrs[name];
+    }
+}
+
+test('userPaused reads data-vo-user-paused by presence, whatever its value', () => {
+    const video = new MarkedVideo();
+    assert.equal(userPaused(video), false);
+    video.setAttribute('data-vo-user-paused', 'false');
+    assert.equal(userPaused(video), true);
+    assert.equal(userPaused(null), false);
+    assert.equal(userPaused({}), false);
+});
+
+test('a play by the button clears a theme pause, before and after the attach', async () => {
+    const early = new MarkedVideo();
+    early.setAttribute('data-vo-user-paused', '');
+    const earlyButton = new FakeButton();
+    const toggle = bindPlaybackToggle(early, earlyButton, new Promise(() => {}), labels, false);
+    earlyButton.click();
+    assert.equal(early.hasAttribute('data-vo-user-paused'), false);
+    assert.equal(toggle.shouldPlay(), true);
+
+    const late = new MarkedVideo();
+    const lateButton = new FakeButton();
+    bindPlaybackToggle(late, lateButton, Promise.resolve(), labels, false);
+    await Promise.resolve();
+    late.setAttribute('data-vo-user-paused', '');
+    lateButton.click();
+    assert.equal(late.hasAttribute('data-vo-user-paused'), false);
+    assert.equal(late.paused, false);
+});
+
+test('a pause by the button leaves a theme pause alone', async () => {
+    const video = new MarkedVideo();
+    const button = new FakeButton();
+    bindPlaybackToggle(video, button, Promise.resolve(), labels, true);
+    await Promise.resolve();
+    video.play();
+    video.setAttribute('data-vo-user-paused', '');
+    button.click();
+    assert.equal(video.paused, true);
+    assert.equal(video.hasAttribute('data-vo-user-paused'), true);
+});
+
+test('a hosted hero a theme control paused is not loaded, with or without a button, until the visitor plays it', () => {
+    const src = 'https://player.videooptimizer.eu/embed/x?autoplay=1';
+    assert.equal(hostedHeroStarts(src, true, false, true), false);
+    assert.equal(hostedHeroStarts(src, false, false, true), false);
+
+    const { parent, frame, doc } = fakeHeroDom();
+    frame.setAttribute('data-vo-user-paused', '');
+    const button = new FakeButton();
+    bindHostedToggle(frame, button, src, labels, hostedHeroStarts(src, true, false, 'data-vo-user-paused' in frame.attrs), doc);
+    assert.equal(parent.children.includes(frame), false);
+    button.click();
+    assert.equal(frame.attrs.src, src);
+    assert.equal('data-vo-user-paused' in frame.attrs, false);
 });
 
 function fakeWrapper() {

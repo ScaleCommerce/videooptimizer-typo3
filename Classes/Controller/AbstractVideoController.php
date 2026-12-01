@@ -19,7 +19,7 @@ use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Page\AssetCollector;
-use TYPO3\CMS\Core\Site\Entity\SiteInterface;
+use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
@@ -440,6 +440,31 @@ abstract class AbstractVideoController extends ActionController
         );
     }
 
+    /**
+     * Site setting videooptimizer.playbackToggle (Site Set VideoOptimizer, default true): the pause/play
+     * button (WCAG 2.2.2) of the hero background video and of autoplaying native players. Off, the button
+     * is not rendered at all and the theme provides its own way to pause. A single video opts out in the
+     * markup instead (data-vo-no-toggle, handled by the frontend script).
+     */
+    protected function playbackToggleEnabled(): bool
+    {
+        return $this->siteFlag('videooptimizer.playbackToggle', true);
+    }
+
+    /**
+     * A boolean setting of the current site (defined in the Site Set VideoOptimizer); the default when
+     * the request carries no site.
+     */
+    private function siteFlag(string $key, bool $default): bool
+    {
+        $site = $this->request->getAttribute('site');
+        if (!$site instanceof Site) {
+            return $default;
+        }
+
+        return (bool)$site->getSettings()->get($key, $default);
+    }
+
     protected function unavailableLabel(): string
     {
         return (string)LocalizationUtility::translate(
@@ -515,7 +540,7 @@ abstract class AbstractVideoController extends ActionController
      * Everything the Surface partial needs for single/detail.
      *
      * @param array<string, mixed> $video shaped video
-     * @return array{assetVersion: string, presentation: string, posterSrcset: string, posterSizes: string, aspect: string, style: string, title: string, poster: string, clickSrc: string, embed: array{src: string, title: string, aspect: string}|null, native: array<string, mixed>|null}
+     * @return array{assetVersion: string, presentation: string, posterSrcset: string, posterSizes: string, aspect: string, style: string, title: string, poster: string, clickSrc: string, embed: array{src: string, title: string, aspect: string}|null, native: array<string, mixed>|null, playbackToggle: bool}
      */
     protected function buildSurface(array $video): array
     {
@@ -547,6 +572,8 @@ abstract class AbstractVideoController extends ActionController
             'clickSrc' => (string)($video['lightbox_url'] ?? ''),
             'embed' => $embed,
             'native' => $native,
+            // Pause/play button of a native player that starts by itself (WCAG 2.2.2).
+            'playbackToggle' => ($native['options']['autoplay'] ?? false) === true && $this->playbackToggleEnabled(),
             'assetVersion' => AssetVersion::get(),
             'media' => $this->mediaWrapper($format, $presentation === 'direct' && ElementOptions::miniPlayer($this->currentRecord())),
         ];
@@ -747,12 +774,7 @@ abstract class AbstractVideoController extends ActionController
      */
     protected function structuredDataEnabled(): bool
     {
-        $site = $this->request->getAttribute('site');
-        if (!$site instanceof SiteInterface) {
-            return true;
-        }
-
-        return (bool)$site->getSettings()->get('videooptimizer.structuredData', true);
+        return $this->siteFlag('videooptimizer.structuredData', true);
     }
 
     /**

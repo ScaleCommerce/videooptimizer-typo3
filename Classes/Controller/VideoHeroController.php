@@ -43,7 +43,10 @@ class VideoHeroController extends AbstractVideoController
             $this->preloadPoster((string)$video['poster_src'], $posterSrcset);
         }
 
-        $this->view->assign('heroAutoplay', $native !== null ? (bool)$native['options']['autoplay'] : ($this->playerQueryParams(heroMode: true)['autoplay'] ?? '0') === '1');
+        $heroAutoplay = $native !== null ? (bool)$native['options']['autoplay'] : ($this->playerQueryParams(heroMode: true)['autoplay'] ?? '0') === '1';
+        // heroAutoplay is no longer read by Hero.html; kept for overridden templates.
+        $this->view->assign('heroAutoplay', $heroAutoplay);
+        $this->view->assign('playbackToggle', $this->heroPlaybackToggle($heroAutoplay, $native !== null));
         $this->view->assign('native', $native);
         $this->view->assign('posterSrcset', $posterSrcset);
         $this->view->assign('posterSizes', self::POSTER_SIZES_FULL);
@@ -59,6 +62,16 @@ class VideoHeroController extends AbstractVideoController
         ));
 
         return $this->htmlResponse();
+    }
+
+    /**
+     * The pause/play button (WCAG 2.2.2) of the background video: native heroes always get it (the
+     * visitor starts a still one with it under reduced motion), hosted ones when they autoplay. Not
+     * rendered at all when the site setting videooptimizer.playbackToggle is off.
+     */
+    protected function heroPlaybackToggle(bool $autoplay, bool $native): bool
+    {
+        return ($autoplay || $native) && $this->playbackToggleEnabled();
     }
 
     /**
