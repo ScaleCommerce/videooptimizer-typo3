@@ -2,7 +2,7 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [2.4.1] - 2026-12-01
 
 ### Upgrade
 - Sites that override `Hero.html` or `Partials/NativeVideo.html` must render the pause/play button only when `{playbackToggle}` (hero) or `{surface.playbackToggle}` (native player) is set, otherwise the site setting `videooptimizer.playbackToggle` has no effect for them ([#38](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/38)).
