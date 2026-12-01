@@ -36,6 +36,16 @@ class FakeVideo extends EventTarget {
         this.paused = true;
         this.dispatchEvent(new Event('pause'));
     }
+    attrs = {};
+    hasAttribute(name) {
+        return name in this.attrs;
+    }
+    setAttribute(name, value) {
+        this.attrs[name] = String(value);
+    }
+    removeAttribute(name) {
+        delete this.attrs[name];
+    }
 }
 
 afterEach(() => {
@@ -81,4 +91,43 @@ test('the scroll flag of the player configuration is read', () => {
     assert.equal(parseConfig(JSON.stringify({ ...base, scroll: true })).scroll, true);
     assert.equal(parseConfig(JSON.stringify({ ...base, scroll: 'yes' })).scroll, false);
     assert.equal(parseConfig(JSON.stringify(base)).scroll, false);
+});
+
+// Theme controls mark a pause with data-vo-user-paused on the media element (shared contract of all plugins).
+test('a video a theme control paused before the attach is never started by autoplay or scrolling', () => {
+    const video = new FakeVideo();
+    video.setAttribute('data-vo-user-paused', '');
+    autoplayWhileVisible(video, {}, 0.5);
+
+    observer.report(1);
+    observer.report(0.2);
+    observer.report(1);
+    assert.equal(video.plays, 0);
+});
+
+test('a theme pause while the video is out of view sticks when it scrolls back', () => {
+    const video = new FakeVideo();
+    autoplayWhileVisible(video, {}, 0.5);
+
+    observer.report(1);
+    observer.report(0.2); // paused for the viewport
+    video.setAttribute('data-vo-user-paused', 'true'); // the value does not matter
+    observer.report(1);
+    assert.equal(video.plays, 1);
+    assert.equal(video.paused, true);
+});
+
+test('playing again clears the theme pause, so scrolling pauses and resumes as before', () => {
+    const video = new FakeVideo();
+    autoplayWhileVisible(video, {}, 0.5);
+
+    observer.report(1);
+    video.setAttribute('data-vo-user-paused', '');
+    video.pause();
+    video.play(); // the visitor (or the theme control) plays again
+    assert.equal(video.hasAttribute('data-vo-user-paused'), false);
+    observer.report(0.2);
+    observer.report(1);
+    assert.equal(video.plays, 3);
+    assert.equal(video.paused, false);
 });

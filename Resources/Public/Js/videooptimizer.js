@@ -15,10 +15,13 @@ const [
         bindHostedToggle,
         bindPlaybackToggle,
         destroyVideoSource,
+        hostedHeroStarts,
         markUnavailable,
         motionReduced,
         nameVideo,
         observeVisibility,
+        playbackToggleFor,
+        userPaused,
     },
     { parseConfig, safeUrl },
     { initChapters },
@@ -310,9 +313,12 @@ document.addEventListener('click', (event) => {
 
 /**
  * A native player that starts by itself (autoplay): reduced motion / data saver keep it still (poster,
- * the visitor starts it), and the pause/play button (WCAG 2.2.2) is wired to it.
+ * the visitor starts it), and the pause/play button (WCAG 2.2.2) is wired to it. Without a button
+ * (site setting off, or data-vo-no-toggle) the player behaves the same, only nothing is wired.
  */
 function setUpAutoplaying(video, wrap, cfg, button, onUnplayable = null) {
+    // A theme control that paused the video (data-vo-user-paused) keeps it paused: autoplayWhileVisible
+    // does not start it, and the button starts in the play state.
     const still = motionReduced();
     let toggle = null;
     const teardown = setUpVideo(video, wrap, cfg, {
@@ -332,7 +338,7 @@ function setUpAutoplaying(video, wrap, cfg, button, onUnplayable = null) {
                 play: button.getAttribute('data-vo-label-play') || 'Play video',
                 pause: button.getAttribute('data-vo-label-pause') || 'Pause video',
             },
-            cfg.autoplay && !still
+            cfg.autoplay && !still && !userPaused(video)
         );
     }
     return teardown;
@@ -345,7 +351,7 @@ function initDirect(wrap) {
         return;
     }
     wrap.setAttribute('data-vo-ready', '');
-    const button = wrap.querySelector('[data-vo-toggle]');
+    const button = playbackToggleFor(video, wrap.querySelector('[data-vo-toggle]'));
     let state = null;
     const setUp = () => (state ??= cfg.autoplay ? setUpAutoplaying(video, wrap, cfg, button) : setUpVideo(video, wrap, cfg));
     // Other modules (chapters) attach the source on demand through this.
@@ -374,7 +380,7 @@ function initHero(video) {
     video.setAttribute('data-vo-ready', '');
     cfg.controls = false;
     const section = video.closest('.vo-hero');
-    const button = section?.querySelector('[data-vo-toggle]');
+    const button = playbackToggleFor(video, section?.querySelector('[data-vo-toggle]'));
     setUpAutoplaying(video, section ?? video, cfg, button, () => {
         video.removeAttribute('src');
         button?.setAttribute('hidden', '');
@@ -382,13 +388,14 @@ function initHero(video) {
 }
 
 // Hosted hero: the iframe is only loaded here (reduced motion / data saver: not before the visitor
-// presses play, so no autoplay video is fetched first). The button swaps it for the poster.
+// presses play, so no autoplay video is fetched first). The button swaps it for the poster; without a
+// button an autoplaying hero keeps showing the poster under reduced motion.
 function initHostedHero(frame) {
     const src = safeUrl(frame.getAttribute('data-vo-src') || '');
     if (!src || !frame.parentNode) {
         return;
     }
-    const button = frame.closest('.vo-hero')?.querySelector('[data-vo-toggle]');
+    const button = playbackToggleFor(frame, frame.closest('.vo-hero')?.querySelector('[data-vo-toggle]'));
     bindHostedToggle(
         frame,
         button,
@@ -397,7 +404,7 @@ function initHostedHero(frame) {
             play: button?.getAttribute('data-vo-label-play') || 'Play background video',
             pause: button?.getAttribute('data-vo-label-pause') || 'Pause background video',
         },
-        !button || !motionReduced()
+        hostedHeroStarts(src, !!button, motionReduced(), userPaused(frame))
     );
 }
 

@@ -2,6 +2,18 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
+## [2.4.1] - 2026-12-01
+
+### Upgrade
+- Sites that override `Hero.html` or `Partials/NativeVideo.html` must render the pause/play button only when `{playbackToggle}` (hero) or `{surface.playbackToggle}` (native player) is set, otherwise the site setting `videooptimizer.playbackToggle` has no effect for them ([#38](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/38)).
+
+### Added
+- Site setting `videooptimizer.playbackToggle` (default on) and the HTML attribute `data-vo-no-toggle` on a video or any ancestor to leave out the pause/play button of hero background videos and autoplaying native players when the theme provides its own (WCAG 2.2.2) ([#38](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/38)).
+- Theme controls that pause a video set `data-vo-user-paused` on the `<video>` or `<iframe>`; the extension then never starts it by itself (autoplay, play while scrolling) until it is played again ([#38](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/38)).
+
+### Changed
+- An autoplaying hosted hero without a pause/play button keeps showing its poster with reduced motion or data saver instead of starting the video ([#38](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/38)).
+
 ## [2.4.0] - 2026-11-29
 
 ### Upgrade

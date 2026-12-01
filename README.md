@@ -148,6 +148,7 @@ use them) — no build step, no TypoScript to include.
 | Setting | Default | Description |
 |---|---|---|
 | `videooptimizer.structuredData` | `true` | Output schema.org JSON-LD for the video elements. |
+| `videooptimizer.playbackToggle` | `true` | Pause/play button on the hero background video and on autoplaying native players, see [Pause/play button](#pauseplay-button-wcag-222). |
 
 **Cache backend.** API responses live in the `videooptimizer` cache (database backend by default). The
 extension only sets it if you haven't, so you can switch to Redis/Valkey in `config/system/additional.php`:
@@ -295,6 +296,44 @@ Hero, single and detail elements output a schema.org `VideoObject` (name, descri
 date, ISO 8601 duration, embed URL); grid and list output an `ItemList` of the videos shown. A video that
 appears several times on a page is described once. Turn it off per site with
 `videooptimizer.structuredData: false`.
+
+### Pause/play button (WCAG 2.2.2)
+
+The hero background video and native players that start by themselves get a pause/play button
+(`.vo-toggle`), so visitors can stop moving content that plays longer than five seconds
+(WCAG 2.2.2 Pause, Stop, Hide). Themes that bring their own control can opt out:
+
+- **Per site:** `videooptimizer.playbackToggle: false` in the site settings. The button markup is then not
+  rendered at all.
+- **Per video or page area:** the HTML attribute `data-vo-no-toggle` on the `<video>` or `<iframe>` or on any
+  enclosing element (e.g. a `<section>` or `<body>`) removes the button for every video inside, whatever the
+  site setting says. The attribute works by its presence; its value is ignored.
+
+Everything else stays as it is: reduced motion and data saver still keep the videos still (an autoplaying
+hosted hero without the button then keeps showing its poster). The hosted hero iframe cannot be paused from
+outside; a theme control can only remove it.
+
+**Theme controls.** A theme control that pauses a video sets `data-vo-user-paused` on the `<video>` or
+`<iframe>` (presence counts, the value is ignored). The extension then never starts that element by itself:
+no autoplay when the source is attached, no play while scrolling, no resume when it scrolls back into view;
+a hosted hero carrying it when the page loads keeps its poster. Playing the video again (through the
+extension's button, or any `play` of an autoplaying native video) removes the attribute, and the automatic behaviour
+applies again.
+
+```js
+video.pause();
+video.setAttribute('data-vo-user-paused', '');
+```
+
+> **Accessibility:** without the button, the theme must provide another way to pause moving content that
+> plays longer than five seconds (WCAG 2.2.2).
+
+Overridden `Hero.html` or `Partials/NativeVideo.html` templates must render the button only when
+`{playbackToggle}` (hero) or `{surface.playbackToggle}` (native player) is set, for the site setting to apply;
+`data-vo-no-toggle` works with them as they are.
+
+Flush the frontend caches after changing `videooptimizer.structuredData` or `videooptimizer.playbackToggle`:
+pages already in the page cache keep their old markup until then.
 
 ## Troubleshooting
 

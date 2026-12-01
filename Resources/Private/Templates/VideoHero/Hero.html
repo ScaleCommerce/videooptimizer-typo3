@@ -31,7 +31,8 @@
                 </f:else>
             </f:if>
             <div class="vo-hero__overlay"></div>
-            <f:if condition="{heroAutoplay} || {native}">
+            <f:if condition="{playbackToggle}">
+                <f:comment>Left out when the site setting videooptimizer.playbackToggle is off; data-vo-no-toggle on the video or an ancestor makes the script remove it.</f:comment>
                 <button type="button" class="vo-toggle vo-hero__toggle" data-vo-toggle="" hidden
                         data-vo-label-play="{f:translate(key: 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang_frontend.xlf:hero.play')}"
                         data-vo-label-pause="{f:translate(key: 'LLL:EXT:videooptimizer/Resources/Private/Language/locallang_frontend.xlf:hero.pause')}"><span class="vo-toggle__icon" aria-hidden="true"></span></button>
