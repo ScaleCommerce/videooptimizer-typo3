@@ -10,7 +10,7 @@
         <span class="visually-hidden"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.row.actions" /></span>
     </button>
     <ul class="dropdown-menu dropdown-menu-end">
-        <f:if condition="{managed}">
+        <f:if condition="{managed} && {may.manage} && {video.isReady}">
             <li><a href="{video.thumbnailPickerUrl}" class="dropdown-item"><core:icon identifier="actions-image" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.row.thumbnail" /></a></li>
         </f:if>
         <li><a href="{video.subtitlesUrl}" class="dropdown-item"><core:icon identifier="actions-comment" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.row.subtitles" /></a></li>

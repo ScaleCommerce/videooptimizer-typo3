@@ -79,6 +79,36 @@ test('a validation error keeps what was typed (import URL, metadata)', async ({ 
   expect(await patchCalls()).toHaveLength(0);
 });
 
+test('a YouTube link refused by the API is explained as information, not as an error', async ({ page }) => {
+  const frame = await openLibrary(page);
+
+  await frame.getByRole('button', { name: 'Ingest from a public URL' }).click();
+  await frame.locator('#vo-ingest-url').fill('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  await frame.locator('form[action*="ingest"] button[type="submit"]').click();
+
+  await expect(frame.locator('.alert-info').first()).toContainText('YouTube Studio');
+  await expect(frame.locator('.alert-danger')).toHaveCount(0);
+  await expect(frame.locator('tbody tr')).toHaveCount(4);
+});
+
+test('"Change preview image" is offered for ready videos only and the frames finish loading', async ({ page }) => {
+  const frame = await openLibrary(page);
+
+  const processing = frame.locator('tbody tr', { hasText: 'E2E Processing' });
+  await expect(processing.locator('a[href*="thumbnail"]')).toHaveCount(0);
+
+  const ready = frame.locator('tbody tr', { hasText: 'E2E Sample one' });
+  await ready.locator('.dropdown-toggle').click();
+  await ready.getByRole('link', { name: 'Change preview image' }).click();
+
+  await expect(frame.locator('h1')).toContainText('Preview image – E2E Sample one');
+  const frames = frame.locator('[data-vo-frame]');
+  await expect(frames).toHaveCount(5);
+  await expect(frame.locator('[data-vo-frame][aria-busy="true"]')).toHaveCount(0);
+  await expect(frame.locator('.vo-frame--failed')).toHaveCount(0);
+  await expect(frame.locator('[data-vo-frame] [role="status"]')).toHaveCount(0);
+});
+
 test('browser upload shows progress and the new video becomes ready (stubbed storage)', async ({ page }) => {
   const problems = watchErrors(page);
   const frame = await openLibrary(page);

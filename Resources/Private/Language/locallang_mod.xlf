@@ -197,7 +197,7 @@
                 <source>Metadata</source>
             </trans-unit>
             <trans-unit id="videos.row.thumbnail">
-                <source>Thumbnail</source>
+                <source>Change preview image</source>
             </trans-unit>
             <trans-unit id="videos.row.subtitles">
                 <source>Subtitles</source>
@@ -248,10 +248,10 @@
                 <source>The platform downloads the file server-side and queues it for encoding.</source>
             </trans-unit>
             <trans-unit id="thumbnail.docTitle">
-                <source>Thumbnail</source>
+                <source>Change preview image</source>
             </trans-unit>
             <trans-unit id="thumbnail.title">
-                <source>Thumbnail – %s</source>
+                <source>Preview image – %s</source>
             </trans-unit>
             <trans-unit id="thumbnail.intro">
                 <source>Pick one of the auto-generated frames. It is used as the poster image in hero elements and as the card preview in grid/list elements.</source>
@@ -262,8 +262,14 @@
             <trans-unit id="thumbnail.frame">
                 <source>Frame %s</source>
             </trans-unit>
+            <trans-unit id="thumbnail.frameLoading">
+                <source>Loading frame %s …</source>
+            </trans-unit>
+            <trans-unit id="thumbnail.frameFailed">
+                <source>Frame %s could not be loaded</source>
+            </trans-unit>
             <trans-unit id="thumbnail.set">
-                <source>Set as thumbnail</source>
+                <source>Set as preview image</source>
             </trans-unit>
             <trans-unit id="thumbnail.empty">
                 <source>No frames available yet – thumbnail frames are generated once the video is ready.</source>
@@ -416,7 +422,7 @@
                 <source>Thumbnails can only be changed in media-managed libraries.</source>
             </trans-unit>
             <trans-unit id="flash.thumbnail.set">
-                <source>Frame %d set as the video thumbnail.</source>
+                <source>Frame %d set as the video's preview image.</source>
             </trans-unit>
             <trans-unit id="flash.subtitle.languageRequired">
                 <source>Please choose a subtitle language.</source>
@@ -464,7 +470,7 @@
                 <source>Also re-encode finished renditions (required after changing the encoding quality)</source>
             </trans-unit>
             <trans-unit id="flash.ingest.videoPlatform">
-                <source>Link to a video file, not to a video page: links to video platforms such as YouTube cannot be imported.</source>
+                <source>YouTube links point to a web page, not to the video file. VideoOptimizer needs the file itself to convert and deliver it. Upload the video as a file instead – you can download your own YouTube videos in YouTube Studio.</source>
             </trans-unit>
             <trans-unit id="videos.ingest.urlHint">
                 <source>Link to a video file (e.g. .mp4), not to a video page such as YouTube.</source>

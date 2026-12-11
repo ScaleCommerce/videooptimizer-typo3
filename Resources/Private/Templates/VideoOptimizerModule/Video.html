@@ -49,7 +49,7 @@
                         <div><span class="badge {f:if(condition: video.ready, then: 'text-bg-success', else: 'text-bg-warning')}">{statusLabel}</span></div>
                         <f:if condition="{duration}"><div class="small text-body-secondary"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.table.duration" />: {duration}</div></f:if>
                         <div class="d-flex flex-wrap gap-2">
-                            <f:if condition="{managed}"><a href="{thumbnailUrl}" class="btn btn-default btn-sm"><core:icon identifier="actions-image" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.row.thumbnail" /></a></f:if>
+                            <f:if condition="{managed} && {may.manage} && {video.ready}"><a href="{thumbnailUrl}" class="btn btn-default btn-sm"><core:icon identifier="actions-image" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.row.thumbnail" /></a></f:if>
                             <a href="{subtitlesUrl}" class="btn btn-default btn-sm"><core:icon identifier="actions-comment" size="small" /> <f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:videos.row.subtitles" /></a>
                         </div>
                         <f:if condition="{may.delete}">

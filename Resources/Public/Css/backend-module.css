@@ -55,3 +55,73 @@
     background-color: #1a6b36 !important;
     color: #fff !important;
 }
+
+/* Thumbnail picker: placeholder while a frame loads, message when it cannot be loaded. */
+.vo-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-top-left-radius: var(--bs-card-inner-border-radius, .375rem);
+    border-top-right-radius: var(--bs-card-inner-border-radius, .375rem);
+    background: var(--typo3-surface-container-low, #f2f2f2);
+}
+
+.vo-frame > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.vo-frame--loading > img,
+.vo-frame--failed > img {
+    opacity: 0;
+}
+
+.vo-frame--loading::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 1rem);
+    left: calc(50% - 1rem);
+    width: 2rem;
+    height: 2rem;
+    border: .25rem solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    opacity: .4;
+    animation: vo-frame-spin 1s linear infinite;
+}
+
+.vo-frame__message {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: .25rem .5rem;
+    text-align: center;
+}
+
+.vo-frame--loading .vo-frame__message {
+    /* Announced to screen readers, not shown next to the spinner. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    padding: 0;
+}
+
+.vo-frame--failed .vo-frame__message {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    color: var(--bs-body-color, #212529);
+}
+
+@keyframes vo-frame-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vo-frame--loading::after {
+        animation: none;
+    }
+}

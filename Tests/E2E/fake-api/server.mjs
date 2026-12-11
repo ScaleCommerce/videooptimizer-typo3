@@ -234,6 +234,11 @@ const handler = async (req, res) => {
     return json(res, 200, out);
   }
   if (req.method === 'POST' && api === '/videos') {
+    // The real API refuses video platform pages (server/utils/urlIngest.ts) with this body.
+    const host = (() => { try { return new URL(String(data.source_url || '')).hostname.replace(/\.$/, '').toLowerCase(); } catch { return ''; } })();
+    if (/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/.test(host)) {
+      return json(res, 400, { statusCode: 400, message: 'source_url is a YouTube page, not a video file.', data: { code: 'source_url_video_platform', platform: 'youtube' } });
+    }
     const v = { uuid: crypto.randomUUID(), title: data.title || 'Imported video', status: 'processing', ready: false, error: null, duration: 0, resolution: '', views: 0, poster: { source: 'thumbnail', custom_status: 'none' }, library_id: data.library_id || data.libraryId, options: {}, metadata: data.metadata || {}, tags: data.tags || [], created_at: now() };
     state.videos.unshift(v); state.ready_at[v.uuid] = Date.now() + 1500;
     return json(res, 202, { data: { uuid: v.uuid, status: 'processing' } });
