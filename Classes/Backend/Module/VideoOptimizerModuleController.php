@@ -604,7 +604,8 @@ final class VideoOptimizerModuleController extends ActionController implements L
             $this->flash('flash.ingest.done', ContextualFeedbackSeverity::OK, [substr((string)$result['uuid'], 0, 8)]);
         } catch (ApiErrorException $exception) {
             if ($exception->getApiCode() === 'source_url_video_platform') {
-                $this->flash('flash.ingest.videoPlatform', ContextualFeedbackSeverity::ERROR);
+                // Not a failure of the editor: explain what to do instead.
+                $this->flash('flash.ingest.videoPlatform', ContextualFeedbackSeverity::INFO);
             } else {
                 $this->flashText($exception->getMessage(), ContextualFeedbackSeverity::ERROR);
             }
@@ -819,6 +820,8 @@ final class VideoOptimizerModuleController extends ActionController implements L
         ], 'js.poster.', ['customStatus' => $customStatus, 'source' => (string)($poster['source'] ?? ''), 'posterUrl' => MediaUrl::safe($video['poster_url'] ?? '')]));
 
         $this->addBackButton($view, $this->moduleUrl('videos', ['libraryId' => $libraryId]), 'nav.backToVideos');
+        $this->pageRenderer->loadJavaScriptModule('@scalecommerce/videooptimizer/frame-loader.js');
+
         return $this->renderView($view, 'Thumbnail', 'thumbnail.docTitle', $videoTitle, $tokenProblem);
     }
 
@@ -1407,6 +1410,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
                     ? (string)$video['title']
                     : $this->label('videos.fallbackTitle', [substr($uuid, 0, 8)]),
                 'isProcessing' => $status === 'processing',
+                'isReady' => (bool)($video['ready'] ?? ($status === 'ready')),
                 'status' => $this->statusLabel($status),
                 'statusClass' => $statusClass,
                 'errorReason' => VideoOptimizerClient::errorReason($video),

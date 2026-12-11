@@ -260,8 +260,8 @@
                 <target>Metadaten</target>
             </trans-unit>
             <trans-unit id="videos.row.thumbnail">
-                <source>Thumbnail</source>
-                <target>Vorschaubild</target>
+                <source>Change preview image</source>
+                <target>Vorschaubild ändern</target>
             </trans-unit>
             <trans-unit id="videos.row.subtitles">
                 <source>Subtitles</source>
@@ -328,11 +328,11 @@
                 <target>Die Plattform lädt die Datei serverseitig herunter und stellt sie in die Kodierungswarteschlange.</target>
             </trans-unit>
             <trans-unit id="thumbnail.docTitle">
-                <source>Thumbnail</source>
-                <target>Vorschaubild</target>
+                <source>Change preview image</source>
+                <target>Vorschaubild ändern</target>
             </trans-unit>
             <trans-unit id="thumbnail.title">
-                <source>Thumbnail – %s</source>
+                <source>Preview image – %s</source>
                 <target>Vorschaubild – %s</target>
             </trans-unit>
             <trans-unit id="thumbnail.intro">
@@ -347,8 +347,16 @@
                 <source>Frame %s</source>
                 <target>Bild %s</target>
             </trans-unit>
+            <trans-unit id="thumbnail.frameLoading">
+                <source>Loading frame %s …</source>
+                <target>Bild %s wird geladen …</target>
+            </trans-unit>
+            <trans-unit id="thumbnail.frameFailed">
+                <source>Frame %s could not be loaded</source>
+                <target>Bild %s konnte nicht geladen werden</target>
+            </trans-unit>
             <trans-unit id="thumbnail.set">
-                <source>Set as thumbnail</source>
+                <source>Set as preview image</source>
                 <target>Als Vorschaubild festlegen</target>
             </trans-unit>
             <trans-unit id="thumbnail.empty">
@@ -552,7 +560,7 @@
                 <target>Vorschaubilder lassen sich nur in Bibliotheken mit Medienverwaltung durch VideoOptimizer ändern.</target>
             </trans-unit>
             <trans-unit id="flash.thumbnail.set">
-                <source>Frame %d set as the video thumbnail.</source>
+                <source>Frame %d set as the video's preview image.</source>
                 <target>Bild %d als Vorschaubild festgelegt.</target>
             </trans-unit>
             <trans-unit id="flash.subtitle.languageRequired">
@@ -616,8 +624,8 @@
                 <target>Auch fertige Varianten neu kodieren (nach Änderung der Kodierqualität erforderlich)</target>
             </trans-unit>
             <trans-unit id="flash.ingest.videoPlatform">
-                <source>Link to a video file, not to a video page: links to video platforms such as YouTube cannot be imported.</source>
-                <target>Bitte verlinken Sie eine Videodatei, nicht eine Videoseite: Links zu Videoplattformen wie YouTube lassen sich nicht importieren.</target>
+                <source>YouTube links point to a web page, not to the video file. VideoOptimizer needs the file itself to convert and deliver it. Upload the video as a file instead – you can download your own YouTube videos in YouTube Studio.</source>
+                <target>YouTube-Links verweisen auf eine Webseite, nicht auf die Videodatei. VideoOptimizer braucht die Datei selbst, um sie umzuwandeln und auszuliefern. Laden Sie das Video als Datei hoch – eigene YouTube-Videos können Sie in YouTube Studio herunterladen.</target>
             </trans-unit>
             <trans-unit id="videos.ingest.urlHint">
                 <source>Link to a video file (e.g. .mp4), not to a video page such as YouTube.</source>
