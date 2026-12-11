@@ -2,7 +2,7 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [2.4.2] - 2026-12-11
 
 ### Changed
 - URL import: the API's refusal of a YouTube link is shown as information with a text that explains why it cannot be imported and what to do instead, no longer as an error ([#39](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/39)).
