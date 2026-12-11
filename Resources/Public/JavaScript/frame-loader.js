@@ -6,6 +6,8 @@
  *
  * While an image loads, its container gets the class `vo-frame--loading` and `aria-busy="true"`; a failed
  * image gets `vo-frame--failed` and a visible message. Images that are already complete are handled at once.
+ * The images must not use loading="lazy": Chrome reports a deferred image as complete with naturalWidth 0,
+ * which would read as failed until it is scrolled into view.
  */
 
 /** 'loaded' | 'failed' | 'loading' for an <img>-like object (complete + naturalWidth tell loaded from broken). */
