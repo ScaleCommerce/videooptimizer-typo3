@@ -86,7 +86,7 @@ Compared to serving `.mp4` files from your own TYPO3 installation or embedding Y
 
 | | |
 |---|---|
-| TYPO3 | 14.3 LTS, Composer mode |
+| TYPO3 | 14.3 LTS, Composer mode or classic mode (TER) |
 | PHP | 8.4 or 8.5 |
 | Extensions | `fluid_styled_content` (installed as a dependency; the site set builds on it) |
 | A VideoOptimizer account | grab an API token (`vp_…`) at [videooptimizer.eu](https://videooptimizer.eu/) → Organization → API tokens |
@@ -102,6 +102,11 @@ URL import, reprocessing and thumbnail changes require a library that is managed
    composer require scalecommerce/videooptimizer-typo3
    vendor/bin/typo3 extension:setup
    ```
+   Without Composer (classic mode): **System → Extensions**, module action *Get Extensions*, search for
+   `videooptimizer` and import it — or download `videooptimizer_<version>.zip` from the
+   [GitHub releases](https://github.com/ScaleCommerce/videooptimizer-typo3/releases) and use
+   *Upload Extension* (keep the file name, TYPO3 reads the extension key and version from it). The
+   extension is activated and its database columns are created right away.
 2. **Add your token.** **System → Settings → Extension Configuration → videooptimizer** → *API token* —
    or set the environment variable `VO_API_TOKEN` (see [Configuration](#configuration)).
 3. **Add the site set.** **Sites → Setup**, edit your site, tab *General*, field *Sets for this Site*: add
@@ -176,7 +181,7 @@ Admins can do everything. For editors, edit their backend user group (`be_groups
 | | **Upload and ingest videos** | File upload (browser and server) and URL import |
 | | **Delete and reprocess** | Delete libraries, videos and subtitles; reprocess a library |
 | Record Permissions → *Table permissions* | modify `tt_content` | Use the content elements |
-| Record Permissions → *Explicitly allow field values* | the five VideoOptimizer types (only if the group restricts content types) | Insert the content elements |
+| Record Permissions → *Explicitly allow field values* | the eight VideoOptimizer types (only if the group restricts content types) | Insert the content elements |
 
 Every change in the module is a `POST` with a form token; the module never exposes the API token.
 
@@ -339,7 +344,7 @@ pages already in the page cache keep their old markup until then.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Elements show nothing on the website | API error, token missing/invalid, or video not found. Visitors never see error details. | Log into the backend (or use the Development context) and reload: the element then shows the reason. Check `var/log/` for `VideoOptimizer` warnings. |
+| Elements show nothing on the website | API error, token missing/invalid, or video not found. Visitors never see error details. | Log into the backend (or use the Development context) and reload: the element then shows the reason. Check `var/log/` (classic mode: `typo3temp/var/log/`) for `VideoOptimizer` warnings. |
 | Element shows "No VideoOptimizer API token configured." (to backend users) | No token in the extension configuration or `VO_API_TOKEN` | Set the token (see [Configuration](#configuration)). |
 | Content elements render nothing at all / no styling | The site set is not added to the site | Add **VideoOptimizer content elements** to the site's sets. |
 | Library tiles or the video picker show a warning | The API was unreachable or rejected the token when the form loaded | Check the token and its `library:view` permission; the stored selection is kept. |
@@ -349,6 +354,7 @@ pages already in the page cache keep their old markup until then.
 | Upload via server fails for large files | PHP or web-server upload limits | Raise `upload_max_filesize` / `post_max_size` (and e.g. nginx `client_max_body_size`); the module accepts up to 5 GiB. |
 | Webhook answers **503** | No `webhookSecret` configured | Set the secret. |
 | Webhook answers **401** | Wrong secret, or the delivery is older than 5 minutes (clock skew) | Copy the secret again; check the server time. |
+| Classic mode: *Upload Extension* reports "Extension videooptimizer is not available" | A TYPO3 14.3 Extension Manager issue: in an installation without any other extension in `typo3conf/ext/`, the uploaded extension is not found right after unpacking and the upload is rolled back | Unpack the ZIP into `typo3conf/ext/videooptimizer/` and activate the extension in **System → Extensions** (or `typo3/sysext/core/bin/typo3 extension:activate videooptimizer`). Uploads work once another local extension, e.g. your site package, exists. |
 | A changed video shows up late | No webhook and no refresh command | Set up the webhook or `videooptimizer:cache:refresh`; or flush the caches. |
 
 ## Upgrading
@@ -358,6 +364,10 @@ composer update scalecommerce/videooptimizer-typo3
 vendor/bin/typo3 extension:setup
 vendor/bin/typo3 cache:flush
 ```
+
+Classic mode: **System → Extensions** → *Upload Extension* with the new `videooptimizer_<version>.zip`
+and *Overwrite* checked (or the update action of *Get Extensions*), then **System → Maintenance** →
+*Analyze Database Structure* and *Flush TYPO3 and PHP Cache*.
 
 > **Check the [CHANGELOG](CHANGELOG.md)** before upgrading — it lists every notable change and any manual
 > follow-up.
@@ -373,6 +383,7 @@ vendor/bin/typo3 cache:flush
    composer remove scalecommerce/videooptimizer-typo3
    vendor/bin/typo3 cache:flush
    ```
+   Classic mode: deactivate the extension in **System → Extensions**, then delete it there.
 
 The `vo_*` columns of `tt_content` stay in the database until you remove them via **System → Maintenance →
 Analyze Database Structure**.
@@ -408,7 +419,7 @@ mention VideoOptimizer in your privacy policy and conclude a data processing agr
 
 Code style: PSR-12, strict types; backend JavaScript is plain ES modules (no build step), styles are plain
 CSS. The extension ships an optional demo site set (`scalecommerce/videooptimizer-demo`) and the console
-command `videooptimizer:demo` (Development context only), which place all five elements on the root page.
+command `videooptimizer:demo` (Development context only), which place all eight elements on the root page.
 
 Unit tests: `composer install && vendor/bin/phpunit` inside the extension directory; JavaScript unit tests:
 `node --test Tests/JavaScript/*.test.mjs`; static analysis: `vendor/bin/phpstan analyse`.
