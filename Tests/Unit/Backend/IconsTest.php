@@ -29,9 +29,16 @@ final class IconsTest extends TestCase
         self::assertStringContainsString('#8347EA', $svg);
     }
 
-    public function testThereAreNineIcons(): void
+    public function testThereAreTenIcons(): void
     {
-        self::assertCount(9, iterator_to_array(self::icons()));
+        self::assertCount(10, iterator_to_array(self::icons()));
+    }
+
+    /** TYPO3 shows Extension.svg in the Extensions module and the TER. */
+    public function testExtensionIconIsTheModuleIcon(): void
+    {
+        $dir = __DIR__ . '/../../../Resources/Public/Icons/';
+        self::assertFileEquals($dir . 'module.svg', $dir . 'Extension.svg');
     }
 
     public function testModuleIconIsTheVioletVoTile(): void
