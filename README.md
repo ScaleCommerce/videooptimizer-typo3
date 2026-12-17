@@ -35,8 +35,9 @@ publish.
 
 ## ✨ Highlights
 
-- 🧱 **Five content elements** — `Video Hero` (full-bleed background video), `Video Single`, `Video Grid`,
-  `Video List` (paginated) and `Video Detail`, in the **Video** group of the new-content-element wizard.
+- 🧱 **Eight content elements** — `Video Hero` (full-bleed background video), `Video Single`, `Video Split`,
+  `Video Spotlight`, `Video Chapters`, `Video Grid`, `Video List` (paginated) and `Video Detail`, in the
+  **Video** group of the new-content-element wizard.
 - 🗂️ **Visual pickers** — libraries as thumbnail tiles (with filter and keyboard support), videos in a
   dialog with thumbnail grid, title search and a "ready only" toggle. Library and video stay in sync.
 - 🎛️ **Per-element player options** — autoplay, loop, muted, controls, start time, cover fit, subtitle
@@ -104,8 +105,9 @@ URL import, reprocessing and thumbnail changes require a library that is managed
    ```
    Without Composer (classic mode): **System → Extensions**, module action *Get Extensions*, search for
    `videooptimizer` and import it — or download `videooptimizer_<version>.zip` from the
-   [GitHub releases](https://github.com/ScaleCommerce/videooptimizer-typo3/releases) and use
-   *Upload Extension* (keep the file name, TYPO3 reads the extension key and version from it). The
+   [GitHub releases](https://github.com/ScaleCommerce/videooptimizer-typo3/releases) (the attached
+   asset, not GitHub's *Source code* archive) and use *Upload Extension* (keep the file name, TYPO3 reads
+   the extension key and version from it). The
    extension is activated and its database columns are created right away.
 2. **Add your token.** **System → Settings → Extension Configuration → videooptimizer** → *API token* —
    or set the environment variable `VO_API_TOKEN` (see [Configuration](#configuration)).
@@ -205,7 +207,7 @@ Good to know:
 | **Video Split** | The video next to eyebrow, headline, rich text and an optional button; the video can sit left or right | one video |
 | **Video Spotlight** | One prominent, centered video with eyebrow, headline and caption | one video |
 | **Video Chapters** | The player with a row of scene previews (3-10, optional titles) below; a click jumps to the scene and plays | one video |
-| **Video Grid** | A grid of up to 12 videos; click opens a lightbox | a library or all libraries |
+| **Video Grid** | A grid of videos (12 by default); click opens a lightbox | a library or all libraries |
 | **Video List** | A paginated list (24 per page) with duration and views | a library or all libraries |
 | **Video Detail** | Player plus metadata (duration, resolution, views, date) | one video |
 
@@ -293,6 +295,7 @@ Pages that show videos are cached by TYPO3 like any other page. To refresh them 
   vendor/bin/typo3 videooptimizer:cache:refresh --dry-run # only report
   vendor/bin/typo3 videooptimizer:cache:refresh --warm    # also pre-fetch every video
   ```
+  Classic mode: `typo3/sysext/core/bin/typo3` instead of `vendor/bin/typo3`.
 - Without either, pages refresh on their own: their cache lifetime is capped at `max(cacheTtl, 900 s)`.
 
 ### Structured data (SEO)
@@ -366,7 +369,8 @@ vendor/bin/typo3 cache:flush
 ```
 
 Classic mode: **System → Extensions** → *Upload Extension* with the new `videooptimizer_<version>.zip`
-and *Overwrite* checked (or the update action of *Get Extensions*), then **System → Maintenance** →
+and *Overwrite* checked (or *Get Extensions* → *Update now*, then the update icon in *Installed
+Extensions*), then **System → Maintenance** →
 *Analyze Database Structure* and *Flush TYPO3 and PHP Cache*.
 
 > **Check the [CHANGELOG](CHANGELOG.md)** before upgrading — it lists every notable change and any manual

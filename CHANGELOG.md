@@ -10,7 +10,9 @@ All notable changes to this package. Format: [Keep a Changelog](https://keepacha
 - README: installation, upgrade and removal without Composer (classic mode, TER) ([#41](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/41)).
 
 ### Changed
-- `ext_emconf.php` description aligned with `composer.json`, both name the eight content elements; `composer.json` `support.docs` points to the documentation ([#41](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/41)).
+- `ext_emconf.php` description aligned with `composer.json`, both name the eight content elements ([#41](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/41)).
+- `composer.json` `support.docs` points to the documentation instead of the API host ([#41](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/41)).
+- README: the highlights name all eight content elements; the grid shows 12 videos by default, not at most ([#41](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/41)).
 
 ## [2.4.2] - 2026-12-11
 
