@@ -2,12 +2,12 @@
 
 $EM_CONF[$_EXTKEY] = [
     'title' => 'VideoOptimizer',
-    'description' => 'List and embed videos from videooptimizer.eu in TYPO3.',
+    'description' => 'Integrates ScaleCommerce VideoOptimizer into TYPO3: pick, upload and manage CDN-delivered videos in the backend and embed them with eight ready-to-use content elements.',
     'category' => 'fe',
     'state' => 'stable',
-    'version' => '2.4.2',
+    'version' => '2.4.3',
     'author' => 'ScaleCommerce GmbH',
-    'author_email' => '',
+    'author_email' => 'support@scale.sc',
     'constraints' => [
         'depends' => [
             'typo3' => '14.3.0-14.99.99',

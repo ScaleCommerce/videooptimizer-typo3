@@ -1,6 +1,6 @@
 {
     "name": "scalecommerce/videooptimizer-typo3",
-    "description": "Integrates ScaleCommerce VideoOptimizer into TYPO3: pick, upload and manage CDN-delivered videos in the backend and embed them with five ready-to-use content elements.",
+    "description": "Integrates ScaleCommerce VideoOptimizer into TYPO3: pick, upload and manage CDN-delivered videos in the backend and embed them with eight ready-to-use content elements.",
     "type": "typo3-cms-extension",
     "license": "MIT",
     "keywords": [
@@ -20,7 +20,8 @@
         }
     ],
     "support": {
-        "docs": "https://api.videooptimizer.eu/",
+        "email": "support@scale.sc",
+        "docs": "https://videooptimizer.eu/en/docs",
         "issues": "https://github.com/ScaleCommerce/videooptimizer-typo3/issues",
         "source": "https://github.com/ScaleCommerce/videooptimizer-typo3"
     },
