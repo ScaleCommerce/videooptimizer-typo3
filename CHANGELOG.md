@@ -2,7 +2,7 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [2.4.3] - 2026-12-17
 
 ### Added
 - Extension icon `Resources/Public/Icons/Extension.svg` for the TYPO3 Extension Repository (TER) and the Extensions module ([#41](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/41)).
