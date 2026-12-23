@@ -201,25 +201,15 @@ final class LibraryLadderTest extends TestCase
     }
 
     #[Test]
-    public function narrowingAllResolutionsWithALockedOneStillTickedSendsNothing(): void
+    public function aNarrowedLibraryWithoutStoredResolutionsKeepsATickedLockedOne(): void
     {
         $ladder = $this->prepare(
             [$this->library('h264', null), $this->plan(['2160p'], '360p', '720p', '2160p')],
-            ['h264'], ['h264', 'h265'], ['360p', '720p', '2160p'], ['360p', '2160p'],
+            ['h264'], ['h264'], ['360p', '720p', '2160p'], ['360p', '2160p'],
         );
 
-        self::assertSame(['2160p'], $ladder->locked);
-        self::assertSame([], $ladder->payload);
-    }
-
-    #[Test]
-    public function theAllowlistOfTheLibraryDecidesWhatIsLocked(): void
-    {
-        $library = self::json(['data' => ['id' => self::ID, 'codec' => 'h264', 'resolutions' => null, 'available_resolutions' => ['360p', '2160p']]]);
-        $ladder = $this->prepare([$library, $this->plan(['2160p'], '360p', '720p', '2160p')], ['h264'], ['h264'], ['360p', '720p', '2160p'], ['360p', '2160p']);
-
-        self::assertSame([], $ladder->locked);
         self::assertSame(['resolutions' => '360p,2160p'], $ladder->payload);
+        self::assertSame(['resolutions' => ['720p']], $ladder->removed);
     }
 
     #[Test]
@@ -227,7 +217,6 @@ final class LibraryLadderTest extends TestCase
     {
         $ladder = $this->prepare([$this->library('h264', '360p,2160p'), $this->plan(['2160p'], '360p', '720p', '2160p')], ['h264'], ['h264'], ['360p', '2160p'], ['360p', '720p', '2160p']);
 
-        self::assertSame([], $ladder->locked);
         self::assertSame(['resolutions' => '360p,720p,2160p'], $ladder->payload);
         self::assertFalse($ladder->fromAll);
     }

@@ -324,12 +324,6 @@ final class VideoOptimizerModuleController extends ActionController implements L
 
                 return $this->redirect('editLibrary', null, null, ['libraryId' => $libraryId]);
             }
-            if ($ladder->locked !== []) {
-                $this->flash('flash.library.resolutionsLocked', ContextualFeedbackSeverity::ERROR, [$ladder->names('resolutions', $ladder->locked)]);
-
-                return $this->redirect('editLibrary', null, null, ['libraryId' => $libraryId]);
-            }
-
             $payload = $ladder->payload;
             if (trim($name) !== '') {
                 $payload['name'] = trim($name);

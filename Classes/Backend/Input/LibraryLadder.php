@@ -22,7 +22,6 @@ final class LibraryLadder
      * @param array<string, string> $payload fields to send with the update
      * @param array<string, list<string>> $removed group => options whose files the update deletes
      * @param list<string> $empty groups that would end up without any option
-     * @param list<string> $locked resolutions the plan does not include and a fixed list cannot take
      * @param bool $fromAll the library had no stored resolutions and gets a fixed list
      * @param array<string, array<string, string>> $labels group => key => label of the catalog
      */
@@ -31,7 +30,6 @@ final class LibraryLadder
         public readonly array $removed = [],
         public readonly array $empty = [],
         public readonly bool $gone = false,
-        public readonly array $locked = [],
         public readonly bool $fromAll = false,
         private readonly array $labels = [],
     ) {
@@ -66,7 +64,7 @@ final class LibraryLadder
             $encodings = ['codecs' => [], 'resolutions' => []];
         }
 
-        $payload = $removed = $empty = $locked = $labels = [];
+        $payload = $removed = $empty = $labels = [];
         $fromAll = false;
         foreach ($changed as $group) {
             $options = EncodingOptions::normalize($encodings[$group]);
@@ -84,11 +82,7 @@ final class LibraryLadder
             if (self::same($result, $current)) {
                 continue;
             }
-            // Without stored resolutions nothing counts as stored: the API answers 400 for every locked one.
             if ($group === 'resolutions' && self::keys($library['resolutions'] ?? '') === []) {
-                $allowed = self::keys($library['available_resolutions'] ?? [])
-                    ?: array_column(array_filter($options, static fn(array $option): bool => $option['available']), 'key');
-                $locked = array_values(array_diff($result, $allowed));
                 $fromAll = true;
             }
             // Catalog order first; options the catalog does not know follow.
@@ -99,7 +93,7 @@ final class LibraryLadder
             }
         }
 
-        return new self($empty === [] && $locked === [] ? $payload : [], $removed, $empty, locked: $locked, fromAll: $fromAll, labels: $labels);
+        return new self($empty === [] ? $payload : [], $removed, $empty, fromAll: $fromAll, labels: $labels);
     }
 
     /**
