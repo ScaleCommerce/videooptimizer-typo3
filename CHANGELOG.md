@@ -4,6 +4,9 @@ All notable changes to this package. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- `UPGRADE.md`: what existing installations have to do, per version ([#45](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/45))
+
 ## [2.4.4] - 2026-12-23
 
 ### Upgrade
