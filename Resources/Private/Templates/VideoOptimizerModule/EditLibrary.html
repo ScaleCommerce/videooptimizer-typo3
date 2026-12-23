@@ -15,6 +15,8 @@
         <form action="{updateUrl}" method="post" id="{formId}" class="card">
             <input type="hidden" name="libraryId" value="{libraryId}">
             <input type="hidden" name="formToken" value="{updateToken}">
+            <input type="hidden" name="loadedCodecs" value="{loaded.codecs}">
+            <input type="hidden" name="loadedResolutions" value="{loaded.resolutions}">
             <div class="card-body">
                 <fieldset{f:if(condition: may.manage, else: ' disabled')}>
                     <f:render partial="Module/LibraryFields" arguments="{prefix: 'vo-edit', values: values, codecChoices: codecChoices, resolutionChoices: resolutionChoices, create: 0}" />

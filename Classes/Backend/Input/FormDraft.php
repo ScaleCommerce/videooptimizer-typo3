@@ -20,7 +20,7 @@ final class FormDraft
     /** Fields that may be kept, per form. */
     private const FIELDS = [
         'create' => ['name', 'description', 'codec', 'resolutions', 'encodingQuality'],
-        'updateLibrary' => ['name', 'description', 'codec', 'resolutions', 'encodingQuality'],
+        'updateLibrary' => ['name', 'description', 'codecs', 'resolutions', 'encodingQuality', 'loadedCodecs', 'loadedResolutions'],
         'ingest' => ['sourceUrl', 'title', 'tags', 'metadata'],
         'upload' => ['title', 'tags', 'metadata'],
         'updateVideo' => ['title', 'tags', 'metadata'],

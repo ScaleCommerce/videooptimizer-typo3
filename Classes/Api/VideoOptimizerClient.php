@@ -625,6 +625,27 @@ final class VideoOptimizerClient implements LoggerAwareInterface
     }
 
     /**
+     * The current state of a library, past the cache and without a stale fallback: saving codecs or
+     * resolutions depends on it.
+     *
+     * @return array<string, mixed> empty when the library does not exist
+     */
+    public function getLibraryFresh(string $id): array
+    {
+        $id = $this->assertLibraryId($id);
+        try {
+            $body = $this->request('GET', '/libraries/' . rawurlencode($id));
+        } catch (ApiErrorException $exception) {
+            if ($exception->getHttpStatus() === 404) {
+                return [];
+            }
+            throw $exception;
+        }
+
+        return is_array($body['data'] ?? null) ? $body['data'] : [];
+    }
+
+    /**
      * Create a library. `name` is required; the other keys are optional.
      *
      * @param array{name: string, description?: string, resolutions?: string, codec?: string, encoding_quality?: string} $data
@@ -708,15 +729,24 @@ final class VideoOptimizerClient implements LoggerAwareInterface
      */
     public function listEncodings(): array
     {
-        return $this->remember('encodings', ['vo_meta'], function (): array {
-            // The endpoint returns {codecs, resolutions} directly — no data wrapper.
-            $body = $this->request('GET', '/encodings');
+        return $this->remember('encodings', ['vo_meta'], fn(): array => $this->listEncodingsFresh());
+    }
 
-            return [
-                'codecs' => is_array($body['codecs'] ?? null) ? $body['codecs'] : [],
-                'resolutions' => is_array($body['resolutions'] ?? null) ? $body['resolutions'] : [],
-            ];
-        });
+    /**
+     * The catalog as it is now, past the cache and without a stale fallback: for a library without stored
+     * resolutions it is what the library currently encodes.
+     *
+     * @return array{codecs: list<array{key: string, label: string, access: string, available: bool}>, resolutions: list<array{key: string, label: string, access: string, available: bool}>}
+     */
+    public function listEncodingsFresh(): array
+    {
+        // The endpoint returns {codecs, resolutions} directly — no data wrapper.
+        $body = $this->request('GET', '/encodings');
+
+        return [
+            'codecs' => is_array($body['codecs'] ?? null) ? $body['codecs'] : [],
+            'resolutions' => is_array($body['resolutions'] ?? null) ? $body['resolutions'] : [],
+        ];
     }
 
     /**

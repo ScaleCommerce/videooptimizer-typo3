@@ -145,6 +145,49 @@ test('a rejected token shows one banner and no actions', async ({ page }) => {
   cli('cache:flush');
 });
 
+const editLibrary = async (page, name = 'E2E Library') => {
+  const frame = await openVideoOptimizer(page);
+  const row = frame.locator('tbody tr', { hasText: name });
+  await row.locator('.dropdown-toggle').click();
+  await row.locator('a[href*="editLibrary"]').click();
+  await frame.locator('#vo-library-form').waitFor();
+  return frame;
+};
+
+test('renaming a library sends neither codecs nor resolutions', async ({ page }) => {
+  const frame = await editLibrary(page);
+  await frame.locator('#vo-edit-name').fill('E2E Renamed library');
+  await frame.getByRole('button', { name: 'Save' }).first().click();
+  // The field holds the new name before anything was sent: wait for the answer of the save.
+  await expect(frame.locator('.alert').filter({ hasText: 'updated' })).toBeVisible();
+
+  const patches = await patchCalls();
+  expect(patches).toHaveLength(1);
+  expect(patches[0].body).not.toHaveProperty('codec');
+  expect(patches[0].body).not.toHaveProperty('resolutions');
+});
+
+test('removing a resolution asks on a page of its own first; cancel keeps the form', async ({ page }) => {
+  const frame = await editLibrary(page);
+  const resolution = frame.getByLabel('720p', { exact: true });
+  await resolution.uncheck();
+  await frame.getByRole('button', { name: 'Save' }).first().click();
+
+  await expect(frame.locator('#vo-library-confirm')).toContainText('720p');
+  await frame.getByRole('link', { name: 'Cancel' }).click();
+  await expect(resolution).not.toBeChecked();
+  expect(await patchCalls()).toHaveLength(0);
+
+  await frame.getByRole('button', { name: 'Save' }).first().click();
+  await frame.getByRole('button', { name: 'Save and delete' }).click();
+  await expect(frame.locator('.alert').filter({ hasText: 'updated' })).toBeVisible();
+
+  const patches = await patchCalls();
+  expect(patches).toHaveLength(1);
+  expect(patches[0].body.resolutions).toBe('360p');
+  expect(patches[0].body).not.toHaveProperty('codec');
+});
+
 test('library actions: create from the DocHeader, delete with a confirmation dialog', async ({ page }) => {
   const frame = await openVideoOptimizer(page);
   await frame.getByRole('button', { name: 'Create a new library' }).click();
