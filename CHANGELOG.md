@@ -4,6 +4,8 @@ All notable changes to this package. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [2.4.4] - 2026-12-23
+
 ### Upgrade
 - Removing a codec or resolution of a library in the module now asks first, because the API deletes those files from all videos of the library at once; check editor groups with "Manage libraries and videos" ([#43](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/43))
 
