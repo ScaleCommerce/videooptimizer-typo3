@@ -149,7 +149,7 @@ Classic mode: **System → Extensions** → *Upload Extension* with the new `vid
 checked (or *Get Extensions* → *Update now*, then the update icon in *Installed Extensions*), then **System →
 Maintenance** → *Analyze Database Structure* and *Flush TYPO3 and PHP Cache*.
 
-Read the "Upgrade" lines of the [CHANGELOG](CHANGELOG.md) first.
+Read the [upgrade notes](UPGRADE.md) first.
 
 To uninstall:
 
