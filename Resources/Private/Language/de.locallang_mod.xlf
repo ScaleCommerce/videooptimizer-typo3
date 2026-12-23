@@ -1019,6 +1019,14 @@
                 <source>Nothing was saved: the current settings of the library could not be read. %s</source>
                 <target>Nichts gespeichert: Die aktuellen Einstellungen der Bibliothek konnten nicht gelesen werden. %s</target>
             </trans-unit>
+            <trans-unit id="library.confirm.allResolutions">
+                <source>The library has no fixed list of resolutions yet: every resolution that is not selected is deleted, also ones no longer offered.</source>
+                <target>Für die Bibliothek ist noch keine feste Liste von Auflösungen gespeichert: Jede nicht ausgewählte Auflösung wird gelöscht, auch solche, die nicht mehr angeboten werden.</target>
+            </trans-unit>
+            <trans-unit id="flash.library.resolutionsLocked">
+                <source>Nothing was saved: your plan does not include these resolutions, so they cannot be stored in a fixed list. Untick them and save again: %s</source>
+                <target>Nichts gespeichert: Diese Auflösungen sind in Ihrem Tarif nicht enthalten und können deshalb nicht in einer festen Liste gespeichert werden. Wählen Sie sie ab und speichern Sie erneut: %s</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

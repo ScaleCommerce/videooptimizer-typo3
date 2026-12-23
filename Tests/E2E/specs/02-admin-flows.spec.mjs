@@ -158,7 +158,8 @@ test('renaming a library sends neither codecs nor resolutions', async ({ page })
   const frame = await editLibrary(page);
   await frame.locator('#vo-edit-name').fill('E2E Renamed library');
   await frame.getByRole('button', { name: 'Save' }).first().click();
-  await expect(frame.locator('#vo-edit-name')).toHaveValue('E2E Renamed library');
+  // The field holds the new name before anything was sent: wait for the answer of the save.
+  await expect(frame.locator('.alert').filter({ hasText: 'updated' })).toBeVisible();
 
   const patches = await patchCalls();
   expect(patches).toHaveLength(1);
@@ -179,7 +180,7 @@ test('removing a resolution asks on a page of its own first; cancel keeps the fo
 
   await frame.getByRole('button', { name: 'Save' }).first().click();
   await frame.getByRole('button', { name: 'Save and delete' }).click();
-  await expect(frame.locator('#vo-library-form')).toBeVisible();
+  await expect(frame.locator('.alert').filter({ hasText: 'updated' })).toBeVisible();
 
   const patches = await patchCalls();
   expect(patches).toHaveLength(1);

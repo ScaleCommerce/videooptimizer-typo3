@@ -39,15 +39,18 @@ cookie, `localStorage` or `sessionStorage`. You can check your pages in the deve
 | Hosted player, shown directly | The player in its iframe, when it comes near the visible area |
 | Native player, shown directly | Preview image, the metadata of the video file (not if the video's player theme sets preload to none), the HLS playlist and default subtitles |
 | Facade, lightbox, grid, list | Preview images only |
-| Autoplay, play while scrolling, hero background video | The video itself, without a click |
+| Video hero, hosted player (default) | The player in its iframe, without a click, including its browser storage entries; an autoplaying background video loads with it |
+| Autoplay, play while scrolling, native hero background video | The video itself, without a click |
 
-With reduced motion or data saver the hero background video and native players do not start by themselves.
+With reduced motion or data saver the hero background video and native players do not start by themselves; a hosted
+hero with a pause/play button then loads its player only when the visitor presses play.
 
 Like every image or video from a CDN, a request transmits the visitor's IP address and browser details to the delivery
 network. Name VideoOptimizer in your privacy policy. Cookies that TYPO3 or other extensions set are not affected.
 
 If you want nothing to be stored, select the **native player** on every element and do not use the hero button that
-opens a new tab.
+opens a new tab. This cannot rule it out completely: during an API outage, or for a video without a playable file, the
+extension falls back to the hosted player, which then stores its entries.
 
 ## What the TYPO3 server sends
 

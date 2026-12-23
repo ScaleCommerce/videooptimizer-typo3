@@ -22,12 +22,18 @@ final class LibraryLadder
      * @param array<string, string> $payload fields to send with the update
      * @param array<string, list<string>> $removed group => options whose files the update deletes
      * @param list<string> $empty groups that would end up without any option
+     * @param list<string> $locked resolutions the plan does not include and a fixed list cannot take
+     * @param bool $fromAll the library had no stored resolutions and gets a fixed list
+     * @param array<string, array<string, string>> $labels group => key => label of the catalog
      */
     private function __construct(
         public readonly array $payload = [],
         public readonly array $removed = [],
         public readonly array $empty = [],
         public readonly bool $gone = false,
+        public readonly array $locked = [],
+        public readonly bool $fromAll = false,
+        private readonly array $labels = [],
     ) {
     }
 
@@ -51,7 +57,7 @@ final class LibraryLadder
             return new self(gone: true);
         }
         try {
-            $encodings = $client->listEncodings();
+            $encodings = $client->listEncodingsFresh();
         } catch (VideoOptimizerException $exception) {
             // Without stored resolutions "all of them" is only known from the catalog.
             if (in_array('resolutions', $changed, true) && self::keys($library['resolutions'] ?? '') === []) {
@@ -60,9 +66,12 @@ final class LibraryLadder
             $encodings = ['codecs' => [], 'resolutions' => []];
         }
 
-        $payload = $removed = $empty = [];
+        $payload = $removed = $empty = $locked = $labels = [];
+        $fromAll = false;
         foreach ($changed as $group) {
-            $catalog = array_column(EncodingOptions::normalize($encodings[$group]), 'key');
+            $options = EncodingOptions::normalize($encodings[$group]);
+            $catalog = array_column($options, 'key');
+            $labels[$group] = array_column($options, 'label', 'key');
             $current = self::stored($library, $group, $catalog);
             if ($group === 'resolutions' && $current === []) {
                 throw new VideoOptimizerException('The list of resolutions is not available.');
@@ -75,6 +84,13 @@ final class LibraryLadder
             if (self::same($result, $current)) {
                 continue;
             }
+            // Without stored resolutions nothing counts as stored: the API answers 400 for every locked one.
+            if ($group === 'resolutions' && self::keys($library['resolutions'] ?? '') === []) {
+                $allowed = self::keys($library['available_resolutions'] ?? [])
+                    ?: array_column(array_filter($options, static fn(array $option): bool => $option['available']), 'key');
+                $locked = array_values(array_diff($result, $allowed));
+                $fromAll = true;
+            }
             // Catalog order first; options the catalog does not know follow.
             $payload[self::FIELDS[$group]] = implode(',', [...array_intersect($catalog, $result), ...array_diff($result, $catalog)]);
             $gone = array_values(array_diff($current, $result));
@@ -83,7 +99,16 @@ final class LibraryLadder
             }
         }
 
-        return new self($empty === [] ? $payload : [], $removed, $empty);
+        return new self($empty === [] && $locked === [] ? $payload : [], $removed, $empty, locked: $locked, fromAll: $fromAll, labels: $labels);
+    }
+
+    /**
+     * @param list<string> $keys
+     * @return string the options as the form names them
+     */
+    public function names(string $group, array $keys): string
+    {
+        return implode(', ', array_map(fn(string $key): string => $this->labels[$group][$key] ?? $key, $keys));
     }
 
     /**

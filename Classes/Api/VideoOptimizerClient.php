@@ -729,15 +729,24 @@ final class VideoOptimizerClient implements LoggerAwareInterface
      */
     public function listEncodings(): array
     {
-        return $this->remember('encodings', ['vo_meta'], function (): array {
-            // The endpoint returns {codecs, resolutions} directly — no data wrapper.
-            $body = $this->request('GET', '/encodings');
+        return $this->remember('encodings', ['vo_meta'], fn(): array => $this->listEncodingsFresh());
+    }
 
-            return [
-                'codecs' => is_array($body['codecs'] ?? null) ? $body['codecs'] : [],
-                'resolutions' => is_array($body['resolutions'] ?? null) ? $body['resolutions'] : [],
-            ];
-        });
+    /**
+     * The catalog as it is now, past the cache and without a stale fallback: for a library without stored
+     * resolutions it is what the library currently encodes.
+     *
+     * @return array{codecs: list<array{key: string, label: string, access: string, available: bool}>, resolutions: list<array{key: string, label: string, access: string, available: bool}>}
+     */
+    public function listEncodingsFresh(): array
+    {
+        // The endpoint returns {codecs, resolutions} directly — no data wrapper.
+        $body = $this->request('GET', '/encodings');
+
+        return [
+            'codecs' => is_array($body['codecs'] ?? null) ? $body['codecs'] : [],
+            'resolutions' => is_array($body['resolutions'] ?? null) ? $body['resolutions'] : [],
+        ];
     }
 
     /**

@@ -766,6 +766,12 @@
             <trans-unit id="flash.library.notRead">
                 <source>Nothing was saved: the current settings of the library could not be read. %s</source>
             </trans-unit>
+            <trans-unit id="library.confirm.allResolutions">
+                <source>The library has no fixed list of resolutions yet: every resolution that is not selected is deleted, also ones no longer offered.</source>
+            </trans-unit>
+            <trans-unit id="flash.library.resolutionsLocked">
+                <source>Nothing was saved: your plan does not include these resolutions, so they cannot be stored in a fixed list. Untick them and save again: %s</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

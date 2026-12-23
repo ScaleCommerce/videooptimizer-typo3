@@ -32,6 +32,9 @@
                         <li><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.resolutions" />: <strong>{removed.resolutions}</strong></li>
                     </f:if>
                 </ul>
+                <f:if condition="{fromAll}">
+                    <p><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:library.confirm.allResolutions" /></p>
+                </f:if>
                 <p class="mb-0"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:library.confirm.restore" /></p>
             </div>
             <a href="{cancelUrl}" class="btn btn-default"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:library.confirm.cancel" /></a>

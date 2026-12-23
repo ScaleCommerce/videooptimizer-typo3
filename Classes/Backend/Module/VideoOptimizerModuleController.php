@@ -324,6 +324,11 @@ final class VideoOptimizerModuleController extends ActionController implements L
 
                 return $this->redirect('editLibrary', null, null, ['libraryId' => $libraryId]);
             }
+            if ($ladder->locked !== []) {
+                $this->flash('flash.library.resolutionsLocked', ContextualFeedbackSeverity::ERROR, [$ladder->names('resolutions', $ladder->locked)]);
+
+                return $this->redirect('editLibrary', null, null, ['libraryId' => $libraryId]);
+            }
 
             $payload = $ladder->payload;
             if (trim($name) !== '') {
@@ -375,7 +380,12 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('name', trim((string)$fields['name']));
         $view->assign('fields', array_filter($fields, 'is_string'));
         $view->assign('selected', $selected);
-        $view->assign('removed', array_map(static fn(array $keys): string => implode(', ', $keys), $ladder->removed));
+        $removed = [];
+        foreach ($ladder->removed as $group => $keys) {
+            $removed[$group] = $ladder->names($group, $keys);
+        }
+        $view->assign('removed', $removed);
+        $view->assign('fromAll', $ladder->fromAll && isset($removed['resolutions']));
         $view->assign('confirmRemoval', $ladder->signature());
         $view->assign('updateUrl', $this->moduleUrl('updateLibrary', ['libraryId' => $libraryId]));
         $view->assign('updateToken', $this->formToken('updateLibrary', $libraryId));
