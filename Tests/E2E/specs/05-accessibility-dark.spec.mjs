@@ -42,6 +42,13 @@ for (const scheme of ['light', 'dark']) {
     await libraryRow.locator('a[href*="editLibrary"]').click();
     await frame.locator('#vo-library-form').waitFor();
     await check('edit-library');
+
+    await frame.getByLabel('720p', { exact: true }).uncheck();
+    await frame.getByRole('button', { name: 'Save' }).first().click();
+    await frame.locator('#vo-library-confirm').waitFor();
+    await check('confirm-removal');
+    await frame.getByRole('link', { name: 'Cancel' }).click();
+    await frame.locator('#vo-library-form').waitFor();
     await back(frame, '[data-vo-toggle]');
 
     await frame.getByRole('link', { name: 'E2E Library', exact: true }).first().click();

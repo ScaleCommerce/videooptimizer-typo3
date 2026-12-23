@@ -6,6 +6,7 @@ namespace ScaleCommerce\VideoOptimizer\Backend\Module;
 
 use ScaleCommerce\VideoOptimizer\Backend\Http\SubtitleDownload;
 use ScaleCommerce\VideoOptimizer\Backend\Input\FormDraft;
+use ScaleCommerce\VideoOptimizer\Backend\Input\LibraryLadder;
 use ScaleCommerce\VideoOptimizer\Backend\Input\UploadRequest;
 use ScaleCommerce\VideoOptimizer\Backend\Input\VideoInput;
 use ScaleCommerce\VideoOptimizer\Backend\Input\VideoPaging;
@@ -167,7 +168,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $errorMessage = '';
         $tokenProblem = false;
         try {
-            $library = $this->client->getLibrary($libraryId);
+            $library = $this->client->getLibraryFresh($libraryId);
         } catch (VideoOptimizerException $exception) {
             $tokenProblem = self::isTokenRejection($exception);
             $errorMessage = $tokenProblem ? $this->label('list.error.tokenRejected') : $exception->getMessage();
@@ -175,8 +176,33 @@ final class VideoOptimizerModuleController extends ActionController implements L
         if ($library === [] && $errorMessage === '') {
             $errorMessage = $this->label('videos.error.libraryNotFound');
         }
+        try {
+            $encodings = $library !== [] ? $this->client->listEncodings() : ['codecs' => [], 'resolutions' => []];
+        } catch (VideoOptimizerException) {
+            $encodings = ['codecs' => [], 'resolutions' => []];
+        }
         $draft = $this->draft('updateLibrary', $libraryId);
-        $resolutionKeys = array_values(array_filter(array_map('trim', explode(',', (string)($library['resolutions'] ?? '')))));
+        $loaded = $choices = [];
+        foreach (['codecs', 'resolutions'] as $group) {
+            $catalog = EncodingOptions::normalize($encodings[$group]);
+            $allowed = LibraryLadder::keys($library['available_' . $group] ?? []);
+            $stored = LibraryLadder::stored($library, $group, array_column($catalog, 'key') ?: $allowed);
+            $loadedField = 'loaded' . ucfirst($group);
+            // After an error or a cancelled confirmation: the editor's changes on top of the current state.
+            $selected = isset($draft[$loadedField])
+                ? LibraryLadder::merge($stored, LibraryLadder::keys($draft[$loadedField]), LibraryLadder::keys($draft[$group] ?? []))
+                : $stored;
+            $loaded[$group] = implode(',', $stored);
+            $choices[$group] = array_map(function (array $choice): array {
+                if (!$choice['available']) {
+                    $choice['label'] = $this->label('list.encoding.locked', [$choice['label']]);
+                } elseif ($choice['addon']) {
+                    $choice['label'] = $this->label('list.encoding.addon', [$choice['label']]);
+                }
+
+                return $choice;
+            }, EncodingOptions::editChoices($catalog, $allowed, $stored, $selected));
+        }
         $view = $this->createView();
         $view->assign('library', $library);
         $view->assign('libraryId', $libraryId);
@@ -185,17 +211,11 @@ final class VideoOptimizerModuleController extends ActionController implements L
         $view->assign('values', [
             'name' => (string)($draft['name'] ?? $library['name'] ?? ''),
             'description' => (string)($draft['description'] ?? $library['description'] ?? ''),
-            'codec' => (string)($draft['codec'] ?? $library['codec'] ?? ''),
             'encodingQuality' => (string)($draft['encodingQuality'] ?? $library['encoding_quality'] ?? ''),
         ]);
-        $view->assign('codecChoices', array_map(
-            static fn(string $key): array => ['key' => $key, 'label' => $key, 'available' => true, 'selected' => false],
-            array_map('strval', (array)($library['available_codecs'] ?? []))
-        ));
-        $view->assign('resolutionChoices', array_map(
-            static fn(array $choice): array => ['key' => $choice['value'], 'label' => $choice['value'], 'available' => true, 'selected' => $choice['selected']],
-            EncodingOptions::editChoices((array)($library['available_resolutions'] ?? []), is_array($draft['resolutions'] ?? null) ? $draft['resolutions'] : $resolutionKeys)
-        ));
+        $view->assign('loaded', $loaded);
+        $view->assign('codecChoices', $choices['codecs']);
+        $view->assign('resolutionChoices', $choices['resolutions']);
         $view->assign('updateUrl', $this->moduleUrl('updateLibrary', ['libraryId' => $libraryId]));
         $view->assign('updateToken', $this->formToken('updateLibrary', $libraryId));
         $view->assign('formId', 'vo-library-form');
@@ -261,6 +281,7 @@ final class VideoOptimizerModuleController extends ActionController implements L
 
     /**
      * @param list<string> $resolutions
+     * @param list<string> $codecs
      */
     public function updateLibraryAction(
         string $libraryId = '',
@@ -268,8 +289,9 @@ final class VideoOptimizerModuleController extends ActionController implements L
         string $name = '',
         string $description = '',
         array $resolutions = [],
-        string $codec = '',
+        array $codecs = [],
         string $encodingQuality = '',
+        string $confirmRemoval = '',
     ): ResponseInterface {
         if (($denied = $this->guardMutation('manage', 'editLibrary', ['libraryId' => trim($libraryId)])) !== null) {
             return $denied;
@@ -281,25 +303,52 @@ final class VideoOptimizerModuleController extends ActionController implements L
         }
 
         $this->keepDraft('updateLibrary', $libraryId);
+        $parsedBody = $this->request->getParsedBody();
+        $parsedBody = is_array($parsedBody) ? $parsedBody : [];
+        $loaded = [];
+        foreach (['codecs' => 'loadedCodecs', 'resolutions' => 'loadedResolutions'] as $group => $field) {
+            $loaded[$group] = array_key_exists($field, $parsedBody) ? LibraryLadder::keys($parsedBody[$field]) : null;
+        }
+        $selected = ['codecs' => LibraryLadder::keys($codecs), 'resolutions' => LibraryLadder::keys($resolutions)];
+
         try {
-            $payload = [];
-            foreach (['name' => trim($name), 'resolutions' => implode(',', array_filter(array_map('strval', $resolutions))), 'codec' => trim($codec)] as $key => $value) {
-                if ($value !== '') {
-                    $payload[$key] = $value;
-                }
+            try {
+                $ladder = LibraryLadder::prepare($this->client, trim($libraryId), $loaded, $selected);
+            } catch (VideoOptimizerException $exception) {
+                $this->flash('flash.library.notRead', ContextualFeedbackSeverity::ERROR, [$exception->getMessage()]);
+
+                return $this->redirect('editLibrary', null, null, ['libraryId' => $libraryId]);
+            }
+            if ($ladder->gone || $ladder->empty !== []) {
+                $this->flash($ladder->gone ? 'videos.error.libraryNotFound' : 'flash.library.ladderEmpty', ContextualFeedbackSeverity::ERROR);
+
+                return $this->redirect('editLibrary', null, null, ['libraryId' => $libraryId]);
+            }
+
+            $payload = $ladder->payload;
+            if (trim($name) !== '') {
+                $payload['name'] = trim($name);
             }
             if (in_array($encodingQuality, self::ENCODING_QUALITIES, true)) {
                 $payload['encoding_quality'] = $encodingQuality;
             }
             // The description is optional, so a submitted empty field means "clear it".
-            $parsedBody = $this->request->getParsedBody();
-            if (is_array($parsedBody) && array_key_exists('description', $parsedBody)) {
+            if (array_key_exists('description', $parsedBody)) {
                 $payload['description'] = trim($description);
             }
             if ($payload === []) {
                 $this->flash('flash.library.nothingToUpdate', ContextualFeedbackSeverity::WARNING);
 
                 return $this->redirect('editLibrary', null, null, ['libraryId' => $libraryId]);
+            }
+            if ($ladder->removed !== [] && $confirmRemoval !== $ladder->signature()) {
+                return $this->confirmRemovalView(trim($libraryId), $ladder, [
+                    'name' => $name,
+                    'description' => $description,
+                    'encodingQuality' => $encodingQuality,
+                    'loadedCodecs' => $parsedBody['loadedCodecs'] ?? null,
+                    'loadedResolutions' => $parsedBody['loadedResolutions'] ?? null,
+                ], $selected);
             }
 
             $library = $this->client->updateLibrary($libraryId, $payload);
@@ -310,6 +359,29 @@ final class VideoOptimizerModuleController extends ActionController implements L
         }
 
         return $this->redirect('editLibrary', null, null, ['libraryId' => $libraryId]);
+    }
+
+    /**
+     * The step between "Save" and an update that deletes files: a page of its own, so it works without
+     * JavaScript. Confirming posts the same input again; cancelling returns to the form with that input.
+     *
+     * @param array<string, mixed> $fields
+     * @param array<string, list<string>> $selected
+     */
+    private function confirmRemovalView(string $libraryId, LibraryLadder $ladder, array $fields, array $selected): ResponseInterface
+    {
+        $view = $this->createView();
+        $view->assign('libraryId', $libraryId);
+        $view->assign('name', trim((string)$fields['name']));
+        $view->assign('fields', array_filter($fields, 'is_string'));
+        $view->assign('selected', $selected);
+        $view->assign('removed', array_map(static fn(array $keys): string => implode(', ', $keys), $ladder->removed));
+        $view->assign('confirmRemoval', $ladder->signature());
+        $view->assign('updateUrl', $this->moduleUrl('updateLibrary', ['libraryId' => $libraryId]));
+        $view->assign('updateToken', $this->formToken('updateLibrary', $libraryId));
+        $view->assign('cancelUrl', $this->moduleUrl('editLibrary', ['libraryId' => $libraryId]));
+
+        return $this->renderView($view, 'ConfirmLibrary', 'library.confirm.title', trim((string)$fields['name']), false);
     }
 
     public function deleteLibraryAction(string $libraryId = '', string $formToken = ''): ResponseInterface

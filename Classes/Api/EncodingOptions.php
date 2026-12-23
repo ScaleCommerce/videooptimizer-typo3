@@ -11,19 +11,29 @@ namespace ScaleCommerce\VideoOptimizer\Api;
 final class EncodingOptions
 {
     /**
-     * Choices for the edit form of a library: the offered keys plus every active key
-     * (so a resolution that is no longer offered is neither dropped nor lost on save).
+     * Choices for the edit form of a library: everything offered plus everything in use, so nothing
+     * stored is missing from the form. Options in use stay selectable, because a disabled checkbox
+     * is not submitted and would count as removed.
      *
-     * @param array<mixed> $available
-     * @param array<mixed> $active
-     * @return list<array{value: string, selected: bool}>
+     * @param list<array{key: string, label: string, available: bool, addon: bool}> $catalog
+     * @param list<string> $allowed the library's own allowlist; empty: the catalog decides
+     * @param list<string> $stored
+     * @param list<string> $selected
+     * @return list<array{key: string, label: string, available: bool, addon: bool, selected: bool}>
      */
-    public static function editChoices(array $available, array $active): array
+    public static function editChoices(array $catalog, array $allowed, array $stored, array $selected): array
     {
-        $active = array_values(array_unique(array_map('strval', $active)));
-        $keys = array_values(array_unique(array_merge(array_map('strval', $available), $active)));
+        $known = array_column($catalog, null, 'key');
+        $choices = [];
+        foreach (array_unique([...array_column($catalog, 'key'), ...$allowed, ...$stored, ...$selected]) as $key) {
+            $key = (string)$key;
+            $option = $known[$key] ?? ['key' => $key, 'label' => $key, 'available' => false, 'addon' => false];
+            $inUse = in_array($key, $stored, true) || in_array($key, $selected, true);
+            $option['available'] = $inUse || ($allowed !== [] ? in_array($key, $allowed, true) : $option['available']);
+            $choices[] = $option + ['selected' => in_array($key, $selected, true)];
+        }
 
-        return array_map(static fn(string $key): array => ['value' => $key, 'selected' => in_array($key, $active, true)], $keys);
+        return $choices;
     }
 
     /**

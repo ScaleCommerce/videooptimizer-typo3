@@ -2,7 +2,7 @@
 
 $EM_CONF[$_EXTKEY] = [
     'title' => 'VideoOptimizer',
-    'description' => 'Integrates ScaleCommerce VideoOptimizer into TYPO3: pick, upload and manage CDN-delivered videos in the backend and embed them with eight ready-to-use content elements.',
+    'description' => 'Fast, cookie-free video for TYPO3: upload, manage and embed CDN-delivered videos with VideoOptimizer, hosted in the EU. Eight content elements.',
     'category' => 'fe',
     'state' => 'stable',
     'version' => '2.4.3',

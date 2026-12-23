@@ -30,16 +30,27 @@ final class EncodingOptionsTest extends TestCase
     }
 
     #[Test]
-    public function editChoicesAlwaysContainTheActiveKeys(): void
+    public function editChoicesKeepEverythingInUseSelectable(): void
     {
-        self::assertSame(
-            [
-                ['value' => '720p', 'selected' => true],
-                ['value' => '1080p', 'selected' => false],
-                ['value' => '2160p', 'selected' => true],
-            ],
-            EncodingOptions::editChoices(['720p', '1080p'], ['720p', '2160p', '720p'])
-        );
+        $catalog = EncodingOptions::normalize([
+            ['key' => '720p'],
+            ['key' => '1080p', 'available' => false],
+            ['key' => '2160p', 'available' => false],
+        ]);
+
+        $choices = EncodingOptions::editChoices($catalog, [], ['540p', '2160p'], ['2160p']);
+
+        self::assertSame(['720p', '1080p', '2160p', '540p'], array_column($choices, 'key'));
+        self::assertSame([true, false, true, true], array_column($choices, 'available'));
+        self::assertSame([false, false, true, false], array_column($choices, 'selected'));
+    }
+
+    #[Test]
+    public function theAllowlistOfTheLibraryDecidesWhatCanBeAdded(): void
+    {
+        $catalog = EncodingOptions::normalize([['key' => '720p'], ['key' => '1080p', 'available' => false]]);
+
+        self::assertSame([false, true], array_column(EncodingOptions::editChoices($catalog, ['1080p'], [], []), 'available'));
     }
 
     #[Test]

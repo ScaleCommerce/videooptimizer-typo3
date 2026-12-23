@@ -1,0 +1,43 @@
+<html
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <h1><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:library.confirm.title" /></h1>
+
+    <form action="{updateUrl}" method="post" id="vo-library-confirm" class="card">
+        <input type="hidden" name="libraryId" value="{libraryId}">
+        <input type="hidden" name="formToken" value="{updateToken}">
+        <input type="hidden" name="confirmRemoval" value="{confirmRemoval}">
+        <f:for each="{fields}" as="value" key="field">
+            <input type="hidden" name="{field}" value="{value}">
+        </f:for>
+        <f:for each="{selected.codecs}" as="key">
+            <input type="hidden" name="codecs[]" value="{key}">
+        </f:for>
+        <f:for each="{selected.resolutions}" as="key">
+            <input type="hidden" name="resolutions[]" value="{key}">
+        </f:for>
+        <div class="card-body">
+            <div class="alert alert-danger" role="alert">
+                <p><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:library.confirm.text" arguments="{0: name}" /></p>
+                <ul class="mb-2">
+                    <f:if condition="{removed.codecs}">
+                        <li><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.codec" />: <strong>{removed.codecs}</strong></li>
+                    </f:if>
+                    <f:if condition="{removed.resolutions}">
+                        <li><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:list.create.resolutions" />: <strong>{removed.resolutions}</strong></li>
+                    </f:if>
+                </ul>
+                <p class="mb-0"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:library.confirm.restore" /></p>
+            </div>
+            <a href="{cancelUrl}" class="btn btn-default"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:library.confirm.cancel" /></a>
+            <button type="submit" class="btn btn-danger"><f:translate key="LLL:EXT:videooptimizer/Resources/Private/Language/locallang_mod.xlf:library.confirm.submit" /></button>
+        </div>
+    </form>
+</f:section>
+
+</html>

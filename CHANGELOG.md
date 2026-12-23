@@ -2,6 +2,20 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Upgrade
+- Removing a codec or resolution of a library in the module now asks first, because the API deletes those files from all videos of the library at once; check editor groups with "Manage libraries and videos" ([#43](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/43))
+
+### Changed
+- README rewritten, reference documentation moved to [docs/](https://github.com/ScaleCommerce/videooptimizer-typo3/tree/main/docs), new extension description ([#44](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/44))
+
+### Fixed
+- Library form: codecs and resolutions are only sent when changed, and options added elsewhere meanwhile are kept ([#43](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/43))
+- Library form: removing codecs or resolutions asks on a confirmation page first, and the hints say that the files are deleted ([#43](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/43))
+- Library form: a library with several codecs lost all but one when a codec was chosen ([#43](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/43))
+- Library form: a library that uses all resolutions showed none as selected ([#43](https://github.com/ScaleCommerce/videooptimizer-typo3/issues/43))
+
 ## [2.4.3] - 2026-12-17
 
 ### Added

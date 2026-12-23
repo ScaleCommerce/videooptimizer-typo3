@@ -124,8 +124,8 @@
                 <target>Standard</target>
             </trans-unit>
             <trans-unit id="list.edit.hint">
-                <source>(empty fields are left unchanged, except the description which is cleared)</source>
-                <target>(Leere Felder bleiben unverändert, nur die Beschreibung wird dann geleert.)</target>
+                <source>(An empty name is left unchanged; an empty description is cleared.)</source>
+                <target>(Ein leerer Name bleibt unverändert; eine leere Beschreibung wird gelöscht.)</target>
             </trans-unit>
             <trans-unit id="list.reprocess.submit">
                 <source>Reprocess all videos</source>
@@ -986,6 +986,38 @@
             <trans-unit id="js.upload.progressBar">
                 <source>Upload progress</source>
                 <target>Upload-Fortschritt</target>
+            </trans-unit>
+            <trans-unit id="list.edit.ladderHelp">
+                <source>Removed codecs and resolutions are deleted from all videos of the library as soon as you save. Added ones apply to new uploads; existing videos get them with "Reprocess all videos".</source>
+                <target>Abgewählte Codecs und Auflösungen werden beim Speichern sofort aus allen Videos der Bibliothek gelöscht. Neu gewählte gelten für neue Uploads; vorhandene Videos erhalten sie mit „Alle Videos neu verarbeiten“.</target>
+            </trans-unit>
+            <trans-unit id="library.confirm.title">
+                <source>Delete qualities?</source>
+                <target>Qualitäten löschen?</target>
+            </trans-unit>
+            <trans-unit id="library.confirm.text">
+                <source>Saving deletes the files of the following options from all videos of the library "%s" at once, including videos already in use:</source>
+                <target>Beim Speichern werden die Dateien der folgenden Optionen sofort aus allen Videos der Bibliothek „%s“ gelöscht, auch aus bereits verwendeten Videos:</target>
+            </trans-unit>
+            <trans-unit id="library.confirm.restore">
+                <source>They only come back when you select the options again and reprocess the videos.</source>
+                <target>Sie kommen nur zurück, wenn Sie die Optionen wieder auswählen und die Videos neu verarbeiten.</target>
+            </trans-unit>
+            <trans-unit id="library.confirm.cancel">
+                <source>Cancel</source>
+                <target>Abbrechen</target>
+            </trans-unit>
+            <trans-unit id="library.confirm.submit">
+                <source>Save and delete</source>
+                <target>Speichern und löschen</target>
+            </trans-unit>
+            <trans-unit id="flash.library.ladderEmpty">
+                <source>Nothing was saved: a library needs at least one codec and one resolution.</source>
+                <target>Nichts gespeichert: Eine Bibliothek braucht mindestens einen Codec und eine Auflösung.</target>
+            </trans-unit>
+            <trans-unit id="flash.library.notRead">
+                <source>Nothing was saved: the current settings of the library could not be read. %s</source>
+                <target>Nichts gespeichert: Die aktuellen Einstellungen der Bibliothek konnten nicht gelesen werden. %s</target>
             </trans-unit>
         </body>
     </file>
